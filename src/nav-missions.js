@@ -1,0 +1,87 @@
+(function (root) {
+  'use strict';
+  const defaultFocus = { navRead: 'navRead', navPosition: 'navMap', navFormat: 'navEntry', navCompare: 'navEntry', navGrid: 'navEntry', navSaved: 'navWaypoint', navSelected: 'navWaypoint', navReview: 'navWaypoint', navArrive: 'navFly', hit1: 'trigger' };
+  // Explanations use the usual three fields; an explicit focus may precede them.
+  const goal = (id, title, detail, hint, ...content) => {
+    if (![3, 4].includes(content.length)) throw new Error('Unvollständige Navigationslektion');
+    const focus = content.length === 4 ? content.shift() : defaultFocus[id];
+    const [why, observe, without] = content;
+    return { id, title, detail, hint, focus, why, observe, without };
+  };
+  const flight = goal('navArrive', 'Virtuellen Piloten zum Treffpunkt schicken', 'Nach der Positionsprüfung FLY am rechten DDI (OSB 15) drücken und die Passage abwarten.', 'FLY steht rechts unten im DDI, OSB 15. Karte und Kurs bleiben im Cockpit sichtbar. Du steuerst das Flugzeug nicht.', 'navFly', 'Ein korrekt eingegebener Ort muss auch zum verwendeten Navigationspunkt werden. Du beobachtest Richtung, Entfernung und die Bewegung des eigenen Kartensymbols.', 'Der virtuelle Pilot fliegt die vorgegebene Verbindung im Zeitraffer. Bei der Ankunft werden die bekannte Sidewinder und die Übungsdrohne vorbereitet.', 'Die Waffenübung beginnt erst nach abgeschlossener Navigation. Eine falsche oder noch nicht geprüfte Position kann nicht als Route gestartet werden.');
+  const finish = goal('hit1', 'IR-Sucher freigeben und Waffenübung abschließen', 'MASTER ARM auf ARM. Halte die Cockpittaste IR-Sucher freigeben / CAGE/UNCAGE oder C etwa eine Sekunde bis ZIEL ERFASST. Danach loslassen und den Abzug betätigen.', 'Die AIM-9M ist vorbereitet und gekühlt. CAGE bindet den Sucher an eine vorgegebene Blickrichtung; UNCAGE gibt ihn zum selbstständigen Verfolgen einer Wärmequelle frei. Hier C oder die Cockpittaste halten, bis sich der Sucherton ändert. Erst der Abzug startet die Rakete.', 'CAGE bedeutet: Der IR-Sucher bleibt an eine vorgegebene Blickrichtung gebunden, hier nach vorn. UNCAGE bedeutet: Du gibst ihn frei, damit er einer Wärmequelle folgen kann. Deshalb hältst du hier CAGE/UNCAGE vor dem Schuss. Der Trainer vereinfacht diesen Vorgang auf etwa eine Sekunde Halten.', 'Während du C oder die Cockpittaste hältst, meldet das rechte DDI IR-SUCHER SUCHT. Bei Erfassung erscheinen ZIEL ERFASST, ein veränderter Sucherton und eine HUD-Markierung. Nach dem Loslassen bleibt der Übungssucher auf der Drohne. Erst der Abzug führt zu FOX TWO und dem Übungstreffer.', 'Ohne Sucherkontakt bleibt der Übungsschuss gesperrt. IR COOL bereitet den Sucher vor; CAGE/UNCAGE gibt seine Verfolgung frei. Haltezeit und Zielerfassung sind vereinfachte Spielregeln; diese Taste löst keinen Schuss aus.');
+  const verify = goal('navPosition', 'Eingegebene Position auf der Karte prüfen', 'Punkt auf dem linken DDI wählen beziehungsweise UFC-Eingabe mit ENT darstellen; dann CHECK am rechten DDI (OSB 12).', 'Die Nachricht steht rechts im DATA-Display, der Punkt links auf der HSI-Karte. CHECK (rechtes DDI, OSB 12) prüft seine Lage.', 'Eine formal gültige Eingabe kann den falschen Ort beschreiben. Deshalb wird die räumliche Lage zusätzlich mit dem vorgegebenen Treffpunkt verglichen.', 'Die Karte zeigt den Eingabepunkt. Nach erfolgreicher Prüfung erhält er eine Bestätigung; die Distanz zum erwarteten Treffpunkt wird genannt.', 'Bei einer falschen Hemisphäre oder einem anderen Ort bleibt die Route gesperrt. Du kannst die Eingabe korrigieren, ohne die Mission neu zu beginnen.');
+  const config = (kind, point, format) => ({ kind, point, inputFormat: format, initialHeading: kind === 'read' ? 120 : 90, home: { lat: 36.1, lon: -29.95 }, bounds: { south: 36.03, north: 36.52, west: -29.99, east: -29.35 }, markers: [
+    { id: 'ALPHA', lat: 36.25, lon: -29.75 }, { id: 'BRAVO', lat: 36.375, lon: -29.625 }, { id: 'CHARLIE', lat: 36.41, lon: -29.48 }
+  ] });
+  const drone = [{ id: 'D01', label: 'Übungsdrohne', bearing: 0, range: 3.2, altitude: 15, hostile: true }];
+  const missions = [
+    {
+      id: 'm4', number: '04', title: 'Ein Ort als Zahlenpaar', subtitle: 'Navigation · LAT/LON lesen', weapon: '9M', kills: 1, duration: '5–7 MIN', difficulty: 'NAVIGATION I',
+      intro: 'Eine Nachricht nennt den Treffpunkt als Breite und Länge. Ordne die Angaben zu, finde den passenden Kartenpunkt und lasse den virtuellen Piloten dorthin fliegen. Danach folgt eine bekannte Sidewinder-Übung. Die Karte stellt einen fiktiven Übungssektor dar.',
+      learn: ['Breite und Länge unterscheiden', 'Nachricht mit Kartenpunkt vergleichen', 'Virtuellen Navigationsflug beobachten'],
+      briefing: [
+        { title: 'Was bedeuten die beiden Zahlen?', body: 'LAT ist Latitude, die geografische Breite: N oder S gibt Nord oder Süd an. LON ist Longitude, die geografische Länge: E oder W gibt Ost oder West an. Erst gemeinsam bezeichnen beide Angaben einen Ort. Du lernst, ihre Bedeutung und die Kartenposition zusammenzubringen.' },
+        { title: 'Wo antwortest du und worauf achtest du?', body: 'Die erste Frage beantwortest du am rechten DATA-DDI mit LAT oder LON am linken Displayrand; du tippst nichts ein. Danach wählst du auf dem linken HSI einen Kartenpunkt. Vergleiche seine Koordinaten mit der Nachricht rechts und bestätige mit CHECK. FLY startet den virtuellen Piloten. Beobachte Kurs, Wende, Flugspur und abnehmende Distanz. Die bekannte AIM-9M-Übung ist nur der Abschluss.' }
+      ],
+      briefingNote: 'Der Übungssektor und die HSI-Karte sind ein Lernmodell. Du bedienst die Systeme; der virtuelle Pilot steuert das Flugzeug. Die vorbereitete Sidewinder wird nach dem Treffpunkt gekühlt bereitgestellt.',
+      debrief: 'Du hast Nord/Süd der Breite und Ost/West der Länge zugeordnet, den richtigen Kartenpunkt geprüft und den Navigationsflug beobachtet. Erst danach wurde die bekannte Waffenübung freigegeben.',
+      navigation: config('read', { lat: 36.25, lon: -29.75 }, 'DCML'), targets: drone,
+      goals: [
+        goal('navRead', 'Am rechten DDI antworten: Nord/Süd?', 'Welche Angabe beschreibt Nord/Süd? Antworte am RECHTEN DDI: Klicke LAT oder LON am linken Rand dieses Displays. Du musst nichts eintippen.', 'Die Antwort gehört auf das rechte DATA-Display. LAT ist die unterste linke Randtaste (OSB 1), LON die Taste direkt darüber (OSB 2). Auch die Schrift LAT/LON ist anklickbar. Vergrößere bei Bedarf das rechte DDI. LAT = Breite = Nord/Süd; LON = Länge = Ost/West.', 'navRead', 'Eine Position benötigt Breite und Länge. Diese erste Frage beantwortest du direkt am rechten DDI mit LAT oder LON. Sie prüft die Bedeutung der Angaben; Koordinaten werden in dieser Aufgabe nicht eingetippt.', 'Das rechte DATA-Display zeigt die Frage und die Antwortmöglichkeiten LAT und LON an seinem linken Rand. Nach der richtigen Antwort erscheint RICHTIG: N/S IST LAT. Anschließend wählst du den Kartenpunkt am linken DDI.', 'Ohne die Zuordnung fehlt noch ein Lernziel. Bei einer falschen Antwort erklärt der Trainer den Unterschied und du kannst am rechten DDI erneut wählen.'),
+        { ...verify, detail: 'Auf dem linken DDI ALPHA, BRAVO oder CHARLIE wählen (OSB 11–13); rechts CHECK (OSB 12) drücken.', focus: 'navMap', hint: 'Die Nachricht steht rechts. Wähle ALPHA am linken DDI (OSB 11); die gewählten Koordinaten erscheinen rechts. Vergleiche beide Zahlenpaare, dann CHECK (rechts OSB 12).' }, flight, finish
+      ]
+    },
+    {
+      id: 'm5', number: '05', title: 'Gleicher Ort, anderes Format', subtitle: 'Navigation · DCML und SEC', weapon: '9M', kills: 1, duration: '6–8 MIN', difficulty: 'NAVIGATION II',
+      intro: 'Die Nachricht enthält Grad, Minuten und Sekunden. Die Eingabe steht zunächst auf Dezimalminuten. Wähle das passende Format, gib den Treffpunkt ein und vergleiche anschließend beide Darstellungen desselben Ortes.',
+      learn: ['DCML von SEC unterscheiden', 'Koordinaten mit Hemisphäre eingeben', 'Gleiche Position in zwei Formaten erkennen'],
+      briefing: [
+        { title: 'Gleicher Ort, andere Schreibweise', body: 'DCML bedeutet hier Grad und Dezimalminuten, SEC bedeutet Grad, Minuten und Sekunden. Eine Winkelminute hat 60 Winkelsekunden: N36 15.500 und N36 15 30.0 beschreiben daher dieselbe Breite. DCML meint hier keine Dezimalgrade. Du lernst, das Format vor der Eingabe zu erkennen.' },
+        { title: 'Was prüfst du im Cockpit?', body: 'Wähle SEC oben am rechten DDI, gib Breite und Länge mit Hemisphäre im UFC ein und stelle den Punkt mit ENT dar. CHECK prüft die Lage auf der linken Karte. Schalte danach auf DCML: Die Zahlen ändern sich, der geprüfte Ort bleibt gleich. Genau diesen Unterschied zwischen Daten und Darstellung sollst du erkennen. Anschließend folgen Pilotenflug und bekannte Waffenübung.' }
+      ],
+      briefingNote: 'Die vergrößerbaren UFC-Felder vereinfachen die reale Tastensequenz. Formatwechsel rechnet die vorhandene Position um; eigene Änderungen an der Eingabe erfordern eine neue Prüfung.',
+      debrief: 'Du hast die Koordinaten im passenden Format eingegeben und dieselbe Position mit Dezimalminuten und Sekunden betrachtet. Das Format änderte sich; die gespeicherte Position blieb gleich.',
+      navigation: config('formats', { lat: 36.375, lon: -29.625 }, 'SEC'), targets: drone,
+      goals: [
+        goal('navFormat', 'Passendes Eingabeformat SEC wählen', 'Die Nachricht verwendet Sekunden. Wähle SEC statt DCML.', 'SEC steht für Grad/Minuten/Sekunden; DCML für Grad und Dezimalminuten. Wähle SEC oben am rechten DDI (OSB 7); die Eingabefelder liegen im UFC in der Mitte.', 'Das Zahlenformat legt fest, was die einzelnen Zahlen bedeuten. SEC und DCML dürfen bei der Eingabe nicht verwechselt werden.', 'Die UFC-Feldbeispiele wechseln zu drei Bestandteilen: Grad, Minuten, Sekunden.', 'Ein falsches Format führt zu einer verständlichen Fehlermeldung oder einer falschen Kartenposition. Die Eingabewerte werden nicht heimlich umgedeutet.'),
+        verify,
+        goal('navCompare', 'Dieselbe Position als DCML betrachten', 'Nach erfolgreicher Prüfung auf DCML umschalten (rechtes DDI, OSB 6).', 'Prüfe zuerst die Eingabe. Schalte danach mit OSB 6 oben am rechten DDI auf DCML: Die Werte werden aus derselben Position umgerechnet.', 'Die beiden Schreibweisen sollen denselben Ort beschreiben. Nur die Darstellung wird geändert; der Kartenpunkt darf dadurch nicht wandern.', 'Die UFC-Felder zeigen Dezimalminuten. Der bestätigte Kartenpunkt bleibt an derselben Stelle.', 'Ohne den Vergleich könntest du eine andere Schreibweise für eine andere Position halten. Die Route bleibt bis zum Vergleich in dieser Lernmission gesperrt.'), flight, finish
+      ]
+    },
+    {
+      id: 'm6', number: '06', title: 'Das Kartenraster lesen', subtitle: 'Navigation · MGRS / GRID', weapon: '9M', kills: 1, duration: '6–8 MIN', difficulty: 'NAVIGATION III',
+      intro: 'Der Treffpunkt kommt als vollständige MGRS-Gitterreferenz mit Zone, Breitenband, Gitterbuchstaben und Ost-/Nordwert. Stelle GRID ein und übertrage die Referenz. Die Karte auf dem linken DDI stellt das Ergebnis dar; sie zeigt ausdrücklich kein verkürztes reales Cockpit-Eingabeverfahren.',
+      learn: ['Vollständige Gitterreferenz erkennen', 'Ost- und Nordwert mit gleicher Stellenzahl lesen', 'Auflösung und Kartenposition überprüfen'],
+      briefing: [
+        { title: 'Was ist MGRS?', body: 'MGRS bezeichnet einen Ort über ein Kartenraster. Die vollständige Referenz enthält eine Gitterzone mit Breitenband, zwei Buchstaben für ein 100-km-Quadrat und Zahlen für Ost- und Nordwert innerhalb dieses Quadrats. Du lernst, die Teile gemeinsam zu lesen, statt einen Zahlencode als beliebige Kennung zu behandeln.' },
+        { title: 'Wie genau ist der Punkt?', body: 'Gleich viele Ziffern gehören zu jeder Achse. Vier Ziffern pro Achse bezeichnen eine 10-m-Zelle; mehr Ziffern verkleinern die Zelle. Wähle GRID am rechten DDI, übertrage die vollständige Referenz in den UFC und prüfe sie mit ENT und CHECK. Links siehst du den Zellmittelpunkt. Du lernst, Auflösung und Kartenlage auseinanderzuhalten, bevor der Pilot zur bekannten Abschlussübung fliegt.' }
+      ],
+      briefingNote: 'Der Trainer verwendet WGS84/UTM-MGRS und zeigt den Zellmittelpunkt. Die vollständige Referenz im Lern-UFC ersetzt hier ein komplexeres reales Eingabeverfahren.',
+      debrief: 'Du hast eine vollständige MGRS-Referenz eingegeben und ihre Kartenlage geprüft. MGRS benennt eine Zelle; die Lernkarte markiert deren Mittelpunkt. Das ist von einer vollständigen Nachbildung der Cockpit-GRID-Eingabe zu unterscheiden.',
+      navigation: config('grid', { lat: 36.41, lon: -29.48 }, 'GRID'), targets: drone,
+      goals: [
+        goal('navGrid', 'GRID wählen und Gitterreferenz darstellen', 'Wähle GRID am rechten DDI (OSB 8), übertrage die vollständige Referenz in den UFC und drücke ENT.', 'Übernimm Zone/Band, beide Gitterbuchstaben und die gleich langen Zahlenblöcke aus der Nachricht. Leerzeichen sind erlaubt; Buchstaben kannst du mit der Tastatur eingeben. Vergrößere bei Bedarf den UFC.', 'Die Gitterbuchstaben allein sind nicht weltweit eindeutig. Zone, Band und Zahlenauflösung gehören zur Referenz und müssen gemeinsam gelesen werden.', 'Die Lernkarte zeigt den Mittelpunkt der angegebenenen Zelle; die Datenmeldung nennt ihre Größe in Metern.', 'Unvollständige Referenzen, unpassende Gitterbuchstaben oder ungleich lange Zahlenblöcke werden erklärt. Der Trainer verlangt hier die vollständige Referenz.'), verify, flight, finish
+      ]
+    },
+    {
+      id: 'm7', number: '07', title: 'Aus Koordinaten wird ein Wegpunkt', subtitle: 'Navigation · HSI DATA / WYPT', weapon: '9M', kills: 1, duration: '7–9 MIN', difficulty: 'NAVIGATION IV',
+      intro: 'Gib den Treffpunkt aus der Nachricht ein und prüfe die Kartenlage. Speichere ihn danach als WYPT 2. Der bisherige WYPT 1 bleibt zunächst aktiv. Wähle bewusst den neuen Punkt und kontrolliere Richtung und Entfernung, bevor der virtuelle Pilot losfliegt.',
+      learn: ['Eingabe und gespeicherten Punkt unterscheiden', 'Aktiven Wegpunkt bewusst auswählen', 'Richtung und Entfernung plausibilisieren'],
+      briefing: [
+        { title: 'Eingegeben, gespeichert und aktiv sind verschiedene Zustände', body: 'Eine geprüfte Eingabe ist zunächst nur eine Vorschau. SAVE speichert sie als WYPT 2. Der bisherige WYPT 1 bleibt aktiv, bis du mit WPT2 bewusst umschaltest. Du lernst, warum richtige Koordinaten allein noch nicht bedeuten, dass das Navigationssystem den gewünschten Ort verwendet.' },
+        { title: 'Woran prüfst du den richtigen Navigationspunkt?', body: 'Vergleiche den aktiven Wegpunkt, seine Kartenlage, BRG und Distanz. BRG ist die Richtung von deinem Standort zum Wegpunkt; HDG ist die Richtung des Flugzeugbugs. In einer Wende können beide verschieden sein. Erst mit REVIEW bestätigst du die Route, dann übernimmt FLY den Pilotenflug. Die bekannte Sidewinder-Übung beendet die Mission.' }
+      ],
+      briefingNote: 'Richtungen beziehen sich hier auf geografisch Nord; Entfernungen werden in NM gezeigt. Eine nautische Meile entspricht 1,852 km. Wegpunktwahl und Kartenprüfung sind vereinfachte Lernzustände.',
+      debrief: 'Du hast einen geprüften Ort gespeichert und anschließend als aktiven Navigationspunkt ausgewählt. Speichern und Auswählen sind getrennte Zustände. Die Route verwendete genau den ausgewählten, geprüften Punkt.',
+      navigation: config('waypoint', { lat: 36.32, lon: -29.61 }, 'DCML'), targets: drone,
+      goals: [verify,
+        goal('navSaved', 'Geprüften Ort als WYPT 2 speichern', 'Drücke "SAVE" am rechten DDI (OSB 13).', 'Die Taste wird erst nach der Kartenprüfung frei. Speichern ersetzt noch nicht den aktiven Wegpunkt.', 'Eine Eingabevorschau ist noch kein gespeicherter Navigationspunkt. Speichern legt einen wieder auswählbaren Datensatz an.', 'Das rechte DDI meldet WPT2 GESPEICHERT. WYPT 1 ist weiterhin aktiv.', 'Ohne Speichern steht der neue Ort nicht als Wegpunkt zur Auswahl. Der Trainer hält die bisherigen Daten unverändert.'),
+        goal('navSelected', 'WYPT 2 als Navigationspunkt auswählen', 'Wähle WPT2 links am rechten DDI (OSB 4).', 'WYPT 2 ist gespeichert, aber noch nicht aktiv. Wähle WPT2 am rechten DDI (OSB 4).', 'Der aktive Wegpunkt bestimmt, auf welchen gespeicherten Ort sich Richtung und Entfernung beziehen.', 'Die Aktiv-Markierung wechselt von WYPT 1 auf WYPT 2. Die Navigationsdaten ändern sich entsprechend.', 'Wenn WYPT 1 aktiv bleibt, beziehen sich die angezeigten Navigationsdaten weiterhin auf den bisherigen Ort.'),
+        goal('navReview', 'Position und Navigationsdaten prüfen', 'Vergleiche Kartenpunkt, Richtung und Entfernung; drücke "REVIEW" am rechten DDI (OSB 14).', 'Prüfe, dass WYPT 2 aktiv ist und die Verbindung vom eigenen Symbol zum bestätigten Treffpunkt führt. Bestätige erst dann.', 'Eine richtige Koordinate genügt nicht, wenn ein anderer Wegpunkt ausgewählt ist. Diese Prüfung verbindet Dateneingabe und tatsächlich verwendete Route.', 'Die Route zum bestätigten WYPT 2 wird freigegeben. Die Richtung ist geografisch Nord; die Distanz wird in nautischen Meilen gezeigt.', 'Der virtuelle Pilot startet hier erst mit dem geprüften WYPT 2. Du kannst falsche Auswahlen ohne Neustart korrigieren.'), flight, finish]
+    }
+  ];
+  const api = missions;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HornetNavMissions = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

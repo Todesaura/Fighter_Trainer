@@ -1,0 +1,10 @@
+{
+  "name": "hornet-systems-trainer",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Browserbasierter F/A-18C Systemtrainer mit sieben Waffen- und Navigationsmissionen",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}
