@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+test('aircraft selection isolates apps and invokes the proper lifecycle without resetting courses',()=>{
+  let focused=false,resizes=0;
+  const selector={hidden:false,addEventListener(){},querySelector(){return {focus(){focused=true;}};}};
+  const hornet={hidden:true},typhoon={hidden:true},body={dataset:{}};
+  const document={body,getElementById(id){return {'aircraft-select':selector,'hornet-app':hornet,'typhoon-app':typhoon}[id];},querySelectorAll(){return [];}};
+  const window={dispatchEvent(){resizes++;}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../src/aircraft.js'),'utf8'),{document,window,Event:class{}});
+  const a=window.FighterAircraft,calls=[];
+  a.register('hornet',{enter(){calls.push('h+');},leave(){calls.push('h-');}});
+  a.register('typhoon',{enter(){calls.push('t+');},leave(){calls.push('t-');}});
+  a.choose('hornet');assert.ok(a.isActive('hornet'));assert.equal(selector.hidden,true);assert.equal(hornet.hidden,false);assert.equal(typhoon.hidden,true);
+  a.menu();assert.equal(hornet.hidden,true);assert.equal(selector.hidden,false);assert.ok(focused);assert.equal(a.isActive('hornet'),false);
+  a.choose('typhoon');assert.equal(typhoon.hidden,false);assert.equal(hornet.hidden,true);assert.ok(a.isActive('typhoon'));
+  a.choose('hornet');assert.deepEqual(calls,['h+','h-','t+','t-','h+']);assert.equal(resizes,3);assert.equal(body.dataset.aircraft,'hornet');
+  a.choose('invalid');assert.ok(a.isActive('hornet'));assert.equal(hornet.hidden,false);
+});

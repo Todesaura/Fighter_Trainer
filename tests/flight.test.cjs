@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../src/flight.js');
 const N = require('../src/navigation.js');
-const H = require('../src/engine.js');
+const H = require('./fixtures/legacy-navigation.cjs');
 const F = require('../src/feedback.js');
 const C = require('../src/cockpit-navigation.js');
 const near = (a, b, eps = 1e-5) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);

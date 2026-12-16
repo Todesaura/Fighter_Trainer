@@ -1,8 +1,8 @@
 {
   "name": "hornet-systems-trainer",
-  "version": "0.8.0",
+  "version": "0.19.0",
   "private": true,
-  "description": "Browserbasierter F/A-18C Systemtrainer mit sieben Waffen- und Navigationsmissionen",
+  "description": "Fighter Systems Trainer: F/A-18C mit 20 Luftkampf-Tutorials und Eurofighter Typhoon mit 12 Luftkampf-Tutorials; jede Mission endet mit einem Abschuss",
   "scripts": {
     "start": "node server.cjs",
     "test": "node --test tests/*.test.cjs"

@@ -16,16 +16,22 @@ test('offline deliverable contains the current source with no external runtime d
   const html = read('Hornet-Trainer.html');
   assert.ok(html.includes(read('styles.css')));
   assert.ok(html.includes(read('src/engine.js')));
+  assert.ok(html.includes(read('src/advanced-missions.js')));
+  assert.ok(html.includes(read('src/ew.js')));
+  assert.ok(html.includes(read('src/questions.js')));
   assert.ok(html.includes(read('src/navigation.js')));
   assert.ok(html.includes(read('src/flight.js')));
   assert.ok(html.includes(read('src/nav-missions.js')));
   assert.ok(html.includes(read('src/feedback.js')));
   assert.ok(html.includes(read('src/app.js')));
   assert.ok(html.includes(read('src/cockpit-navigation.js')));
+  assert.ok(html.includes(read('src/hud.js')));
+  assert.ok(html.includes(read('src/effects.js')));
   assert.doesNotMatch(html, /<script[^>]+\bsrc\s*=/i);
   assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"/i);
   assert.doesNotMatch(html, /<(?:img|iframe)[^>]+src="https?:/i);
-  assert.equal([...html.matchAll(/<script>/g)].length, 7);
+  for (const file of ['typhoon-guide','typhoon-lessons','typhoon-engine','aircraft','typhoon-displays','typhoon-ui']) assert.ok(html.includes(read('src/'+file+'.js')));
+  assert.equal([...html.matchAll(/<script>/g)].length, 18);
 });
 test('all bundled JavaScript blocks parse as standalone scripts', () => {
   const html = read('Hornet-Trainer.html');

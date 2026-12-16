@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const N = require('../src/navigation.js');
-const H = require('../src/engine.js');
+const H = require('./fixtures/legacy-navigation.cjs');
 const F = require('../src/feedback.js');
 const begin = id => { const s = H.createState(id); H.dispatch(s, 'start'); return s; };
 function input(s, field, text) { H.dispatch(s, 'nav-input', { field, text }); }

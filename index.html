@@ -4,16 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101619">
-  <title>Hornet · Systems Trainer</title>
+  <title>Fighter Systems Trainer · Hornet &amp; Typhoon</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101619'/%3E%3Cpath d='M32 6 38 29 57 43 57 49 37 43 36 55 42 59 22 59 28 55 27 43 7 49 7 43 26 29Z' fill='%23dfbb74'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script defer src="src/navigation.js"></script>
   <script defer src="src/flight.js"></script>
   <script defer src="src/nav-missions.js"></script>
+  <script defer src="src/hud.js"></script>
+  <script defer src="src/advanced-missions.js"></script>
+  <script defer src="src/ew.js"></script>
   <script defer src="src/engine.js"></script>
   <script defer src="src/feedback.js"></script>
   <script defer src="src/cockpit-navigation.js"></script>
+  <script defer src="src/effects.js"></script>
+  <script defer src="src/questions.js"></script>
+  <script defer src="src/typhoon-guide.js"></script>
+  <script defer src="src/typhoon-lessons.js"></script>
+<script defer src="src/typhoon-engine.js"></script>
+  <script defer src="src/aircraft.js"></script>
   <script defer src="src/app.js"></script>
+  <script defer src="src/typhoon-displays.js"></script>
+<script defer src="src/typhoon-ui.js"></script>
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true"><defs>
@@ -26,15 +37,25 @@
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 3v7h7"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 3-3 2-3 5m0 3v1"/></symbol>
   </defs></svg>
+  <section id="aircraft-select" class="aircraft-select" aria-labelledby="aircraft-select-title">
+    <header><span class="eyebrow">FIGHTER SYSTEMS TRAINER</span><h1 id="aircraft-select-title">Choose your cockpit.</h1><p>Zwei Flugzeuge. Zwei eigene Cockpits. Ein System nach dem anderen.</p></header>
+    <div class="aircraft-choices">
+      <button class="aircraft-choice choice-hornet" data-aircraft="hornet"><span class="aircraft-card-top">01 / US NAVY <span>20 MISSIONEN</span></span><svg viewBox="0 0 500 250" aria-hidden="true"><path d="M250 13 273 85 289 121 424 178 424 196 284 175 277 213 310 234 304 245 250 231 196 245 190 234 223 213 216 175 76 196 76 178 211 121 227 85Z"/><path class="aircraft-detail" d="M250 20v204M232 91l-7 66m43-66 7 66M225 212l-2-36m54 36 2-36"/></svg><span class="aircraft-card-name">F/A-18C <strong>HORNET</strong></span><span class="aircraft-card-copy">Der bestehende Lehrgang: Waffen, Radar, Navigation, HUD und Gegenmaßnahmen.</span><span class="aircraft-card-action">Hornet wählen <i>↗</i></span></button>
+      <button class="aircraft-choice choice-typhoon" data-aircraft="typhoon"><span class="aircraft-card-top">02 / EUROFIGHTER <span>12 MISSIONEN + GUIDE</span></span><svg viewBox="0 0 500 250" aria-hidden="true"><path d="M250 12 266 93 305 114 304 127 268 118 278 151 413 214 415 233 267 214 250 241 233 214 85 233 87 214 222 151 232 118 196 127 195 114 234 93Z"/><path class="aircraft-detail" d="M250 18v210M233 214l17-49 17 49M232 118l18-25 18 25M222 151l28 14 28-14"/></svg><span class="aircraft-card-name">EUROFIGHTER <strong>TYPHOON</strong></span><span class="aircraft-card-copy">Eigenes Drei-MHDD-Cockpit: Meteor, IR-Waffen, DASS und die Systeme aus deinem Video.</span><span class="aircraft-card-action">Typhoon wählen <i>↗</i></span></button>
+    </div><footer>Feste Ansicht mit Instrumenten-Zoom · Der virtuelle Pilot übernimmt den Flug · Fortschritt je Flugzeug getrennt</footer>
+  </section>
+  <div id="typhoon-app" hidden></div>
+  <div id="hornet-app" hidden>
   <header class="topbar">
     <a class="brand" href="./index.html" aria-label="Hornet Systems Trainer Startseite"><span class="brand-symbol"><svg><use href="#i-plane"/></svg></span><span>HORNET<small>SYSTEMS TRAINER</small></span></a>
     <div class="aircraft-tag"><span class="status-dot"></span> F/A-18C <span class="tag-divider">/</span> WEAPONS SCHOOL</div>
     <nav aria-label="Hauptnavigation">
-      <button id="missions-button" class="nav-button"><svg><use href="#i-grid"/></svg>Missionen <span id="course-count">0/3</span></button>
+      <button class="nav-button" data-aircraft-menu>← Flugzeugwahl</button>
+      <button id="missions-button" class="nav-button"><svg><use href="#i-grid"/></svg>Missionen <span id="course-count">0/20</span></button>
       <button id="help-button" class="nav-button"><svg><use href="#i-help"/></svg><span class="nav-label">Bedienung</span></button>
       <button id="sources-button" class="nav-button"><svg><use href="#i-book"/></svg><span class="nav-label">Referenzen</span></button>
     </nav>
-    <span class="prototype">PROTOTYP 0.8</span>
+
   </header>
   <main>
     <section class="mission-heading" aria-labelledby="mission-title">
@@ -43,51 +64,55 @@
     </section>
     <div class="workspace">
       <section class="flight-station" aria-label="Virtuelles Cockpit">
-        <div class="station-toolbar"><span><span class="status-dot"></span> COCKPIT <span class="toolbar-secondary">/ FESTE ANSICHT</span></span><div><button id="training-view-button" class="tool-button" title="Schematische Ziel- und Flugkörperdarstellung auf einem Display öffnen">↗ Lernansicht</button><button id="audio-button" class="tool-button" aria-pressed="true" title="Ton ein-/ausschalten"><svg><use href="#i-sound"/></svg><span>Ton an</span></button><button id="overview-button" class="tool-button" title="Cockpit-Gesamtansicht">↙ Übersicht</button></div></div>
+        <div class="station-toolbar"><div class="current-step"><span id="current-step-number">01</span><span id="current-step-text">Briefing lesen und Mission starten</span><button id="why-button" class="tool-button">Warum?</button><button id="compact-hint" class="tool-button">Tipp</button></div><div><button id="overview-button" class="tool-button" title="Cockpit-Gesamtansicht">Übersicht</button><button id="fullscreen-button" class="tool-button" aria-pressed="false">Vollbild</button></div></div>
         <div class="cockpit-viewport">
           <div class="cockpit" id="cockpit">
           <div class="cockpit-scene">
             <div class="sky" aria-hidden="true"><div class="world-view" id="world-view"><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="sea"></div><div class="horizon-line"></div></div><div class="canopy-left"></div><div class="canopy-right"></div></div>
-            <div class="scene-caption">TRAINING RANGE <span>36° N · 12° E</span></div>
-            <div class="hud-frame"><svg id="hud" viewBox="0 0 400 225" aria-label="Head-up-Display"></svg></div>
+<div class="hud-frame" data-guide="hud"><svg id="hit-effects" class="hit-effects" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><svg id="hud" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid meet" aria-label="Head-up-Display"></svg></div>
             <div class="glareshield"></div>
             <div class="dashboard">
               <div class="dashboard-fastener f1"></div><div class="dashboard-fastener f2"></div><div class="dashboard-fastener f3"></div><div class="dashboard-fastener f4"></div>
               <section class="ddi display-left" id="left-ddi" aria-label="Linkes DDI">
                 <div class="ddi-topline"><span>L DDI</span><button class="zoom-button" data-zoom="left" aria-label="Linkes Display vergrößern"><svg><use href="#i-expand"/></svg></button></div>
-                <div class="display-unit"><div class="bezel top-bezel" id="left-top"></div><div class="bezel left-bezel" id="left-left"></div><div class="screen"><svg id="left-screen" viewBox="0 0 320 320" aria-label="Linker Displayinhalt"></svg></div><div class="bezel right-bezel" id="left-right"></div><div class="bezel bottom-bezel" id="left-bottom"></div></div>
+                <div class="display-unit"><div class="bezel top-bezel" id="left-top"></div><div class="bezel left-bezel" id="left-left"></div><div class="screen"><svg id="left-screen" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" aria-label="Linker Displayinhalt"></svg></div><div class="bezel right-bezel" id="left-right"></div><div class="bezel bottom-bezel" id="left-bottom"></div></div>
                 <div class="ddi-bottomline"><span class="knob"></span><span>OFF <i>◀</i> BRT</span><span class="knob small"></span></div>
               </section>
-              <div class="center-stack">
-                <div class="master-modes"><span>MASTER MODE</span><div><span id="mode-nav" class="mode-lit">NAV</span><span id="mode-aa">A/A</span><span>A/G</span></div></div>
-                <div class="ufc" id="ufc" data-guide="navEntry"><div class="ufc-title"><span>UFC</span><button class="zoom-button" data-zoom="ufc" aria-label="UFC vergrößern"><svg><use href="#i-expand"/></svg></button></div><div id="ufc-comm" class="ufc-readout"><span>COMM 1</span><strong>305.000</strong><span>COMM 2</span><strong>127.500</strong></div><form id="navigation-form" hidden><span id="ufc-nav-mode">POSN / DCML</span><div id="nav-latlon-fields"><label for="nav-lat">LAT · N/S</label><input id="nav-lat" type="text" autocomplete="off" spellcheck="false" maxlength="60" aria-label="UFC Latitude"><label for="nav-lon">LON · E/W</label><input id="nav-lon" type="text" autocomplete="off" spellcheck="false" maxlength="60" aria-label="UFC Longitude"></div><div id="nav-grid-fields" hidden><label for="nav-grid">MGRS · VOLLSTÄNDIG</label><input id="nav-grid" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="UFC MGRS-Referenz"></div><button type="submit" id="nav-parse-button">ENT · EINGABE</button></form><div class="ufc-keys" id="ufc-keys"><button type="button" data-ufc-key="1" aria-label="UFC 1">1</button><button type="button" data-ufc-key="2" aria-label="UFC 2">2</button><button type="button" data-ufc-key="3" aria-label="UFC 3">3</button><button type="button" data-ufc-key="4" aria-label="UFC 4">4</button><button type="button" data-ufc-key="5" aria-label="UFC 5">5</button><button type="button" data-ufc-key="6" aria-label="UFC 6">6</button><button type="button" data-ufc-key="7" aria-label="UFC 7">7</button><button type="button" data-ufc-key="8" aria-label="UFC 8">8</button><button type="button" data-ufc-key="9" aria-label="UFC 9">9</button><button type="button" data-ufc-key="CLR" aria-label="UFC CLR">CLR</button><button type="button" data-ufc-key="0" aria-label="UFC 0">0</button><button type="button" data-ufc-key="ENT" aria-label="UFC ENT">ENT</button><button type="button" data-ufc-key="N" aria-label="UFC N">N</button><button type="button" data-ufc-key="S" aria-label="UFC S">S</button><button type="button" data-ufc-key="E" aria-label="UFC E">E</button><button type="button" data-ufc-key="W" aria-label="UFC W">W</button><button type="button" data-ufc-key="." aria-label="UFC .">.</button><button type="button" data-ufc-key=" " aria-label="UFC Leerzeichen">SPC</button></div><small id="ufc-hint">COMM PRESET</small></div>
-                <div class="rwr"><svg viewBox="0 0 140 125" aria-label="Radarwarnempfänger: keine Warnung"><circle cx="70" cy="59" r="44"/><circle cx="70" cy="59" r="22"/><path d="M70 10v98M21 59h98m-55 0 6-9 6 9-6-3Z"/><text x="70" y="119">RWR · KEINE EMISSION</text></svg></div>
-                <div class="pilot-lamp"><span class="status-dot"></span> FLUGBAHN VORGEGEBEN</div>
-              </div>
               <section class="ddi display-right" id="right-ddi" aria-label="Rechtes DDI">
                 <div class="ddi-topline"><span>R DDI</span><button class="zoom-button" data-zoom="right" aria-label="Rechtes Display vergrößern"><svg><use href="#i-expand"/></svg></button></div>
-                <div class="display-unit"><div class="bezel top-bezel" id="right-top"></div><div class="bezel left-bezel" id="right-left"></div><div class="screen"><svg id="right-screen" viewBox="0 0 320 320" tabindex="0" aria-label="Rechter Displayinhalt. Kontakt anklicken und mit Enter verfolgen."></svg></div><div class="bezel right-bezel" id="right-right"></div><div class="bezel bottom-bezel" id="right-bottom"></div></div>
+                <div class="display-unit"><div class="bezel top-bezel" id="right-top"></div><div class="bezel left-bezel" id="right-left"></div><div class="screen"><svg id="right-screen" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" tabindex="0" aria-label="Rechter Displayinhalt. Mit physischen Randtasten oder TDC und Enter bedienen."></svg></div><div class="bezel right-bezel" id="right-right"></div><div class="bezel bottom-bezel" id="right-bottom"></div></div>
                 <div class="ddi-bottomline"><span class="knob"></span><span>OFF <i>◀</i> BRT</span><span class="knob small"></span></div>
               </section>
+              <div class="middle-stack" aria-label="Mittleres Frontpanel">
+              <section class="center-stack fpp" id="fpp" aria-label="FPP Frontpanel mit UFC">
+                <div class="master-modes"><span>MASTER MODE</span><div><span id="mode-nav" class="mode-lit">NAV</span><span id="mode-aa">A/A</span><span>A/G</span></div></div>
+                <div class="ufc" id="ufc" data-guide="navEntry"><div class="ufc-title"><span>UFC</span><button class="zoom-button" data-zoom="ufc" aria-label="UFC vergrößern"><svg><use href="#i-expand"/></svg></button></div><div id="ufc-comm" class="ufc-readout"><span>COMM 1</span><strong>305.000</strong><span>COMM 2</span><strong>127.500</strong></div><form id="navigation-form" hidden><span id="ufc-nav-mode">POSN / DCML</span><div id="nav-latlon-fields"><label for="nav-lat">LAT · N/S</label><input id="nav-lat" type="text" autocomplete="off" spellcheck="false" maxlength="60" aria-label="UFC Latitude"><label for="nav-lon">LON · E/W</label><input id="nav-lon" type="text" autocomplete="off" spellcheck="false" maxlength="60" aria-label="UFC Longitude"></div><div id="nav-grid-fields" hidden><label for="nav-grid">MGRS · VOLLSTÄNDIG</label><input id="nav-grid" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="UFC MGRS-Referenz"></div><button type="submit" id="nav-parse-button">ENT · ÜBERNEHMEN</button></form><div class="ufc-keys" id="ufc-keys"><button type="button" data-ufc-key="1" aria-label="UFC 1">1</button><button type="button" data-ufc-key="2" aria-label="UFC 2">2</button><button type="button" data-ufc-key="3" aria-label="UFC 3">3</button><button type="button" data-ufc-key="4" aria-label="UFC 4">4</button><button type="button" data-ufc-key="5" aria-label="UFC 5">5</button><button type="button" data-ufc-key="6" aria-label="UFC 6">6</button><button type="button" data-ufc-key="7" aria-label="UFC 7">7</button><button type="button" data-ufc-key="8" aria-label="UFC 8">8</button><button type="button" data-ufc-key="9" aria-label="UFC 9">9</button><button type="button" data-ufc-key="CLR" aria-label="UFC CLR">CLR</button><button type="button" data-ufc-key="0" aria-label="UFC 0">0</button><button type="button" data-ufc-key="ENT" aria-label="UFC ENT">ENT</button><button type="button" data-ufc-key="N" aria-label="UFC N">N</button><button type="button" data-ufc-key="S" aria-label="UFC S">S</button><button type="button" data-ufc-key="E" aria-label="UFC E">E</button><button type="button" data-ufc-key="W" aria-label="UFC W">W</button><button type="button" data-ufc-key="." aria-label="UFC .">.</button><button type="button" data-ufc-key=" " aria-label="UFC Leerzeichen">SPC</button></div><small id="ufc-hint">COMM PRESET</small></div>
+              </section>
+              <section class="ddi ampcd" id="ampcd" aria-label="AMPCD – unteres Mehrzweck-Farbdisplay">
+                <div class="ddi-topline"><span>AMPCD</span><button class="zoom-button" data-zoom="ampcd" aria-label="AMPCD vergrößern"><svg><use href="#i-expand"/></svg></button></div>
+                <div class="display-unit"><div class="bezel top-bezel" id="ampcd-top"></div><div class="bezel left-bezel" id="ampcd-left"></div><div class="screen"><svg id="ampcd-screen" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" aria-label="AMPCD-Kartenanzeige. Bedienung über physische Randtasten."></svg></div><div class="bezel right-bezel" id="ampcd-right"></div><div class="bezel bottom-bezel" id="ampcd-bottom"></div></div>
+                <div class="ddi-bottomline"><span>DAY / NIGHT</span><span>MAP / HSI</span></div>
+              </section>
+              </div>
+              <div class="controls-deck left-console" aria-label="Systemschalter"><section class="control-group arm-group" data-guide="arm"><h2>MASTER ARM</h2><div class="segmented vertical" role="group" aria-label="Master Arm"><button data-action="arm" data-value="ARM">ARM</button><button data-action="arm" data-value="SAFE" class="selected">SAFE</button><button data-action="arm" data-value="SIM">SIM</button></div><span class="panel-screw"></span></section>
+<section class="control-group sensors"><h2>SENSORS</h2><div class="sensor-row" data-guide="radar"><label>RADAR</label><div class="segmented" role="group" aria-label="Radar-Betriebsart"><button data-action="radar" data-value="OFF">OFF</button><button data-action="radar" data-value="STBY">STBY</button><button data-action="radar" data-value="OPR">OPR</button></div></div><div class="sensor-row" data-guide="cool"><label>IR COOL</label><button id="cool-button" class="switch-button" data-action="cool"><span class="switch-track"><i></i></span><span>OFF</span></button></div></section><section id="ew-controls" class="control-group ew-controls" hidden><h2>EW CONTROL</h2><div class="sensor-row" data-guide="ewPower"><label>ALR-67</label><button id="rwr-power-button" class="ew-toggle" data-action="ew-power" aria-pressed="false">POWER OFF</button></div><div id="ew-dispenser-row" class="sensor-row" data-guide="ewDispenser"><label>DISP</label><div class="segmented" role="group" aria-label="Dispenser-Schalter"><button data-action="ew-dispenser" data-value="OFF">OFF</button><button data-action="ew-dispenser" data-value="ON">ON</button><button data-action="ew-dispenser" data-value="BYPASS">BYP</button></div></div></section></div>
+              <div class="controls-deck right-console" aria-label="Virtuelle HOTAS-Bedienelemente"><div id="right-console-body" class="right-console-body"><span class="console-note">HOTAS · BEDIENHILFE</span><div id="ew-dispense-controls" class="ew-dispense-controls" data-guide="ewDispense" role="group" aria-label="Virtueller HOTAS-Dispense-Schalter" hidden><button data-action="ew-dispense" data-value="AFT">DISPENSE AFT <kbd>D</kbd></button><button data-action="ew-dispense" data-value="FWD">FWD <kbd>F</kbd></button></div><section class="control-group weapons"><h2>WEAPON SELECT <small>HOTAS</small></h2><div class="weapon-selector"><button data-action="weapon" data-value="7M" data-guide="weapon7"><span>↑ FWD</span><strong>AIM-7M</strong></button><button data-action="weapon" data-value="9M" data-guide="weapon9"><span>↓ DOWN</span><strong>AIM-9M</strong></button><button data-action="weapon" data-value="AB" data-guide="weapon120"><span>→ RIGHT</span><strong>AIM-120B</strong></button></div></section>
+<section class="control-group hotas"><h2>SENSOR CONTROL</h2><div id="sensor-focus-strip" hidden><button data-action="focus" id="focus-button" data-guide="sensorFocus" class="sensor-focus-button" title="Sensor Control Switch RIGHT: TDC-Fokus auf das rechte DDI legen"><strong>SCS RIGHT <kbd>R</kbd></strong><span>Rechtes Display bedienen</span></button><small id="focus-status"></small></div><div id="tdc-pad" class="tdc-pad" data-guide="targetSelection" role="group" aria-label="Virtueller TDC-Steuerknopf" hidden><button type="button" class="tdc-up" data-tdc-x="0" data-tdc-y="-.025" aria-label="TDC nach oben">↑</button><button type="button" class="tdc-left" data-tdc-x="-.025" data-tdc-y="0" aria-label="TDC nach links">←</button><span>TDC</span><button type="button" class="tdc-right" data-tdc-x=".025" data-tdc-y="0" aria-label="TDC nach rechts">→</button><button type="button" class="tdc-down" data-tdc-x="0" data-tdc-y=".025" aria-label="TDC nach unten">↓</button></div><div class="hotas-grid"><button id="confirm-target-button" data-action="designate" data-guide="tdc"><span id="confirm-target-label">Kontakt verfolgen</span><kbd>Enter</kbd><small>TDC DEPRESS</small></button><button id="uncage-button" data-guide="uncage">IR-Sucher freigeben <kbd>C</kbd><small>CAGE/UNCAGE · HALTEN</small></button><button id="release-target-button" data-action="undesignate" data-guide="undesignate">Verfolgung lösen <kbd>U</kbd><small>UNDESIGNATE</small></button></div><div id="target-control-panel" hidden><small id="target-selection-status" role="status"></small></div></section>
+<section class="control-group trigger-group" data-guide="trigger"><h2>TRIGGER</h2><button id="trigger-button" data-action="fire" class="trigger"><svg><use href="#i-target"/></svg>ABZUG <kbd>SPACE</kbd></button><span id="weapon-ready">WAFFE NICHT BEREIT</span></section></div></div>
             </div>
-            <div class="cockpit-bottom-label"><span>F/A-18C HORNET</span><span>SIMULIERTER ÜBUNGSRAUM</span><span>LOT 20 · SYSTEMS</span></div>
+
           </div>
-        <div class="controls-deck">
-          <section class="control-group arm-group" data-guide="arm"><h2>MASTER ARM</h2><div class="segmented vertical" role="group" aria-label="Master Arm"><button data-action="arm" data-value="ARM">ARM</button><button data-action="arm" data-value="SAFE" class="selected">SAFE</button><button data-action="arm" data-value="SIM">SIM</button></div><span class="panel-screw"></span></section>
-          <section class="control-group sensors"><h2>SENSORS</h2><div class="sensor-row" data-guide="radar"><label>RADAR</label><div class="segmented" role="group" aria-label="Radar-Betriebsart"><button data-action="radar" data-value="OFF">OFF</button><button data-action="radar" data-value="STBY">STBY</button><button data-action="radar" data-value="OPR">OPR</button></div></div><div class="sensor-row" data-guide="cool"><label>IR COOL</label><button id="cool-button" class="switch-button" data-action="cool"><span class="switch-track"><i></i></span><span>OFF</span></button></div></section>
-          <section class="control-group weapons"><h2>WEAPON SELECT <small>HOTAS</small></h2><div class="weapon-selector"><button data-action="weapon" data-value="7M" data-guide="weapon7"><span>↑ FWD</span><strong>AIM-7M</strong></button><button data-action="weapon" data-value="9M" data-guide="weapon9"><span>↓ DOWN</span><strong>AIM-9M</strong></button><button data-action="weapon" data-value="AB" data-guide="weapon120"><span>→ RIGHT</span><strong>AIM-120B</strong></button></div></section>
-<section class="control-group hotas"><h2>SENSOR CONTROL</h2><div id="sensor-focus-strip" hidden><button data-action="focus" id="focus-button" data-guide="sensorFocus" class="sensor-focus-button" title="Sensor Control Switch RIGHT: TDC-Fokus auf das rechte DDI legen"><strong>SCS RIGHT <kbd>R</kbd></strong><span>Rechtes Display bedienen</span></button><small id="focus-status"></small></div><div class="hotas-grid"><button id="confirm-target-button" data-action="designate" data-guide="tdc"><span id="confirm-target-label">Kontakt verfolgen</span><kbd>Enter</kbd><small>TDC DEPRESS</small></button><button id="uncage-button" data-guide="uncage">IR-Sucher freigeben <kbd>C</kbd><small>CAGE/UNCAGE · HALTEN</small></button><button id="release-target-button" data-action="undesignate" data-guide="undesignate">Verfolgung lösen <kbd>U</kbd><small>UNDESIGNATE</small></button></div><div id="target-control-panel" hidden><small id="target-selection-status" role="status"></small></div></section>
-          <section class="control-group trigger-group" data-guide="trigger"><h2>TRIGGER</h2><button id="trigger-button" data-action="fire" class="trigger"><svg><use href="#i-target"/></svg>ABZUG <kbd>SPACE</kbd></button><span id="weapon-ready">WAFFE NICHT BEREIT</span></section>
-        </div>
+
 
           </div>
         </div>
-        <div class="radio-panel"><div class="radio-label"><span>FUNK</span><strong id="radio-speaker">RANGE CONTROL</strong></div><div class="radio-message"><p id="radio-caption" aria-live="polite">Standing by.</p><small id="radio-translation">Bereit. Funksprüche erscheinen beim Missionsstart und bei Waffenereignissen.</small><small id="radio-availability">Sprachausgabe mit lokaler Browserstimme, falls verfügbar.</small></div><button id="radio-button" class="radio-toggle" aria-pressed="true" title="Gesprochene Funksprüche ein-/ausschalten; Untertitel bleiben sichtbar">FUNK AN</button></div>
+        <div class="radio-panel"><div class="radio-label"><span>FUNK</span><strong id="radio-speaker">RANGE CONTROL</strong></div><div class="radio-message"><p id="radio-caption" aria-live="polite">Standing by.</p><small id="radio-translation">Bereit. Funksprüche erscheinen beim Missionsstart und bei Waffenereignissen.</small><small id="radio-availability">Sprachausgabe mit lokaler Browserstimme, falls verfügbar.</small></div></div>
         <div class="flight-status"><span id="system-status"><span class="status-dot"></span> SYSTEME VORBEREITET</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> TDC BEWEGEN <i>·</i> <kbd>Esc</kbd> ZOOM SCHLIESSEN</span></div>
       </section>
-      <aside class="mission-panel" aria-label="Lernziele und Ausbilder">
-        <div class="panel-title"><span class="eyebrow">DEIN AUFTRAG</span><span id="task-count">0 / 6</span></div><h2>Schritt für Schritt.</h2><p class="panel-description">Ein System verstehen. Ein Ziel erreichen.</p>
+      <aside id="mission-panel" class="mission-panel" aria-label="Lernziele und Ausbilder">
+        <div class="lesson-tools"><button id="radio-button" class="radio-toggle" aria-pressed="true" title="Gesprochene Funksprüche ein-/ausschalten; Untertitel bleiben sichtbar">FUNK AN</button><button id="training-view-button" class="tool-button">Lernansicht</button><button id="audio-button" class="tool-button" aria-pressed="true"><span>Ton an</span></button></div><div class="panel-title"><span class="eyebrow">DEIN AUFTRAG</span><span id="task-count">0 / 6</span></div><h2>Auftrag &amp; Erklärung</h2><p class="panel-description">Ein System verstehen. Ein Ziel erreichen.</p>
         <div class="progress-track"><div id="task-progress"></div></div>
+        <section id="lesson-question" class="lesson-question" aria-labelledby="question-title" hidden><span class="eyebrow" id="question-eyebrow">FRAGE</span><h3 id="question-title"></h3><p id="question-context"></p><div id="question-answers" class="question-answers"></div><p id="question-feedback" role="status" aria-live="polite" hidden></p></section>
         <section class="step-explanation" id="step-explanation" aria-labelledby="step-explanation-title"><span class="eyebrow">WARUM DIESER SCHRITT?</span><h3 id="step-explanation-title">Zusammenhänge verstehen</h3><p id="step-why"></p><div id="step-observation"><strong>Achte auf die Anzeige:</strong><p id="step-observe"></p></div><details id="step-consequence"><summary>Was passiert ohne diesen Schritt?</summary><p id="step-without"></p></details></section>
         <ol id="task-list" class="task-list"></ol>
         <div class="instructor"><div class="instructor-heading"><span class="instructor-avatar">V</span><div><strong>VIPER</strong><small>DEIN AUSBILDER</small></div><span class="radio-waves">▂ ▅ ▃ ▆</span></div><p id="instructor-text" aria-live="polite">Bereit für deine erste Mission? Lies das Briefing und übernimm die Systeme.</p><button id="hint-button" class="hint-button" disabled><svg><use href="#i-help"/></svg>Hinweis anfordern <span>↗</span></button></div>
@@ -95,10 +120,11 @@
         <button id="restart-button" class="restart-button"><svg><use href="#i-reset"/></svg>Mission neu starten</button>
       </aside>
     </div>
-    <footer><span><span class="status-dot"></span> DEIN FORTSCHRITT WIRD LOKAL GESPEICHERT</span><span>BEDIENUNG LERNEN. ZUSAMMENHÄNGE VERSTEHEN.</span></footer>
+
   </main>
   <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
   <div id="toast" class="toast" role="status"></div>
+  </div>
   <noscript>Bitte aktiviere JavaScript, um den Cockpittrainer zu spielen.</noscript>
 </body>
 </html>
