@@ -10,7 +10,7 @@
     return `<section class="ty-mhdd ty-mhdd-${side}" aria-label="${sideName[side]} MHDD"><header><span>${side} MHDD</span>${b('zoom','↗',side,`aria-label="${sideName[side]} MHDD vergrößern"`)}</header><div class="ty-display-unit"><div class="ty-edge ty-edge-left">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i}`,`aria-label="${side} Randtaste links ${i+1}"`)).join('')}</div><svg id="ty-screen-${side}" viewBox="0 0 320 320" aria-label="${sideName[side]} MHDD; Bedienung mit Randtasten und Cursor"></svg><div class="ty-edge ty-edge-right">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i+6}`,`aria-label="${side} Randtaste rechts ${i+1}"`)).join('')}</div><div class="ty-edge ty-edge-bottom">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i+12}`,`aria-label="${side} Randtaste unten ${i+1}"`)).join('')}</div></div><footer><span>◉ BRT</span><span id="ty-focus-${side}">XY CURSOR</span><span>CONT ◉</span></footer></section>`;
   }
   root.innerHTML=`<header class="ty-topbar"><button class="ty-back" data-t-action="aircraft">← Flugzeugwahl</button><div class="ty-brand">TYPHOON <small>SYSTEMS TRAINER</small></div><span class="ty-build">VIDEO-MOD / ÖFFENTLICHE QUELLEN</span><div class="ty-nav">${b('course','Missionen <span id="ty-course-count">0/12</span>')}${b('guide','Systemguide')}${b('audio','Funk AN','','id="ty-audio" aria-pressed="true"')}</div></header>
-    <main class="ty-main"><div class="ty-heading"><div><p class="eyebrow">EUROFIGHTER / SYSTEMS SCHOOL</p><h1 id="ty-mission-title"></h1></div><div class="ty-heading-actions"><span id="ty-time">00:00</span>${b('pause','Pause','','id="ty-pause"')}${b('restart','Neu starten')}</div></div>
+    <main class="ty-main"><div class="ty-heading"><div><p class="eyebrow">EUROFIGHTER / SYSTEMS SCHOOL</p><h1 id="ty-mission-title"></h1></div><div class="ty-heading-actions"><span id="ty-time">00:00</span>${b('pause','Pause','','id="ty-pause"')}${b('assist','Assist Mode','','id="ty-assist" title="Gesuchtes Bedienelement kurz gelb markieren"')}${b('restart','Neu starten')}</div></div>
     <div class="ty-workspace"><section class="ty-station" aria-label="Typhoon-Cockpit"><div class="ty-stationbar"><span id="ty-task-short">Briefing lesen</span>${b('zoom','Gesamtansicht','')}</div><div class="ty-cockpit" id="ty-cockpit">
     <div class="ty-exterior" aria-hidden="true"><div class="ty-landscape" id="ty-landscape"><div class="ty-clouds"></div><div class="ty-ground"></div></div></div><div class="ty-canopy"></div>
     <div class="ty-hud"><svg id="ty-hud" viewBox="0 0 500 260" aria-label="Typhoon HUD"></svg><div class="ty-impact" id="ty-impact" hidden><i></i><span></span></div></div>
@@ -25,7 +25,7 @@
     <aside class="ty-sidebar" aria-label="Auftrag und Erklärung"><div class="ty-sidebar-tabs">${b('lesson','Auftrag','','id="ty-lesson-tab"')}${b('guide','Systemguide','','id="ty-guide-tab"')}</div><div id="ty-lesson-panel"></div><div id="ty-guide-panel" hidden><label for="ty-guide-select">SYSTEM WÄHLEN</label><select id="ty-guide-select">${G.sections.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select><article id="ty-guide-content"></article></div></aside></div></main>
     <dialog id="ty-dialog" aria-labelledby="ty-dialog-title"><div id="ty-dialog-content"></div></dialog>`;
   const $=id=>document.getElementById(id);
-  let s=T.createState(),zoom='',guide='overview',sidebar='lesson',spoken='',lastPanel='',lastRadio='',audio=true;
+  let s=T.createState(),zoom='',guide='overview',sidebar='lesson',spoken='',lastPanel='',lastRadio='',audio=true,assistStep='';
   let progress={},storage=true;
   const storageKey='typhoon-trainer-aircombat-v2';
   try {const current=localStorage.getItem(storageKey);const saved=JSON.parse(current||localStorage.getItem('typhoon-trainer-progress-v1')||'{}');if(!current)for(const id of ['t1','t7','t8','t9','t10','t11'])delete saved[id];for(const m of T.missions)if(saved?.[m.id]===true)progress[m.id]=true;}catch{storage=false;}
@@ -49,15 +49,17 @@
     const m=T.mission(s),step=m.steps[s.step];
     if(s.phase==='briefing')return `<p class="eyebrow">BRIEFING / ${s.mission.toUpperCase()}</p><h2>${esc(m.title)}</h2><p>${esc(m.intro)}</p><div class="ty-callout"><strong>Das lernst du</strong><p>${esc(m.steps.slice(0,4).map(x=>x.title).join(' · '))}</p></div><p>Keine Flugsteuerung. Zeiten und Waffenwirkung sind Übungswerte. ${m.ag?'Buddy-Lase: Code 1688.':'Abschluss: ein simuliertes Übungsziel treffen.'}</p>${b('start','Mission starten →','','class="ty-primary"')}${b('read-guide','Passendes Guidekapitel',m.guide)}`;
     if(s.phase==='complete')return `<p class="eyebrow">ÜBUNG ABGESCHLOSSEN</p><h2>Treffer bestätigt</h2><p>Du hast alle ${m.steps.length} Lernschritte abgeschlossen. Zeit: ${Math.floor(s.time)} s.</p><p>Der Treffer ist ein geskriptetes Lernergebnis. RNE und SHOOT sind keine Treffergarantie außerhalb dieser Übung.</p>${b('next','Nächste Mission →','','class="ty-primary"')}${b('course','Alle 12 Missionen')}${b('restart','Wiederholen')}`;
-    return window.TyphoonDisplays.lessonStep(s)+`<details class="ty-checklist"><summary>Alle Lernschritte (${s.step}/${m.steps.length})</summary><ol>${m.steps.map((x,i)=>`<li ${i<s.step?'class="done"':''}><details><summary>${esc(x.title)}</summary><p>${esc(x.action)}</p><p><strong>Daran erkennst du es:</strong> ${esc(x.expected)}</p><p><strong>Warum:</strong> ${esc(x.why)}</p></details></li>`).join('')}</ol></details><p class="ty-limits">Mod-Bedienmodell · öffentliche Quellen · schematische Übungswerte</p>`;
+    return window.TyphoonDisplays.lessonStep(s)+`<details class="ty-checklist"><summary>Alle Lernschritte (${s.step}/${m.steps.length})</summary><ol>${m.steps.map((x,i)=>`<li ${i<s.step?'class="done"':''}><details><summary>${esc(x.title)}</summary><p>${esc(x.instruction)}</p></details></li>`).join('')}</ol></details><p class="ty-limits">Mod-Bedienmodell · öffentliche Quellen · schematische Übungswerte</p>`;
 
   }
-  function renderGuide(){const g=G.sections.find(x=>x.id===guide)||G.sections[0];const steps=T.mission(s).steps.filter(p=>p.guide===g.id);const walkthrough=steps.length?'<h3>Schrittweise in dieser Mission</h3><ol>'+steps.map(p=>'<li><details><summary>'+esc(p.title)+'</summary><p>'+esc(p.action)+'</p><p><strong>Daran erkennst du es:</strong> '+esc(p.expected)+'</p><p><strong>Warum:</strong> '+esc(p.why)+'</p></details></li>').join('')+'</ol>':'';$('ty-guide-select').value=g.id;setHTML($('ty-guide-content'),`<span class="ty-guide-badge">${esc(g.status)}</span><h2>${esc(g.heading)}</h2><p>${esc(g.explanation)}</p><h3>So ist es im Trainer umgesetzt</h3><p>${esc(g.trainer)}</p>${walkthrough}<a href="${g.url}" target="_blank" rel="noopener">Video ab ${Math.floor(g.time/60)}:${String(g.time%60).padStart(2,'0')} ↗</a><p class="ty-limits">Quelle: Grim Reapers, Tutorial zum Community-Mod. Automatisches Transkript und ausgewählte Cockpitbilder ausgewertet; keine vollständige reale Typhoon-Betriebsanleitung.</p><a href="${G.manufacturer}" target="_blank" rel="noopener">Eurofighter: offizielle Systemübersicht ↗</a>`);}
+  function renderGuide(){const g=G.sections.find(x=>x.id===guide)||G.sections[0];const steps=T.mission(s).steps.filter(p=>p.guide===g.id);const walkthrough=steps.length?'<h3>Schrittweise in dieser Mission</h3><ol>'+steps.map(p=>'<li><details><summary>'+esc(p.title)+'</summary><p>'+esc(p.instruction)+'</p></details></li>').join('')+'</ol>':'';$('ty-guide-select').value=g.id;setHTML($('ty-guide-content'),`<span class="ty-guide-badge">${esc(g.status)}</span><h2>${esc(g.heading)}</h2><p>${esc(g.explanation)}</p><h3>So ist es im Trainer umgesetzt</h3><p>${esc(g.trainer)}</p>${walkthrough}<a href="${g.url}" target="_blank" rel="noopener">Video ab ${Math.floor(g.time/60)}:${String(g.time%60).padStart(2,'0')} ↗</a><p class="ty-limits">Quelle: Grim Reapers, Tutorial zum Community-Mod. Automatisches Transkript und ausgewählte Cockpitbilder ausgewertet; keine vollständige reale Typhoon-Betriebsanleitung.</p><a href="${G.manufacturer}" target="_blank" rel="noopener">Eurofighter: offizielle Systemübersicht ↗</a>`);}
   function render(){
     if(!A.isActive('typhoon'))return;
     $('ty-mission-title').textContent=s.mission.toUpperCase()+' · '+T.mission(s).title;
     $('ty-course-count').textContent=Object.keys(progress).length+'/12';
     $('ty-time').textContent=`${String(Math.floor(s.time/60)).padStart(2,'0')}:${String(Math.floor(s.time%60)).padStart(2,'0')}`;
+    $('ty-assist').disabled=s.phase!=='running';
+    const assistKey=s.mission+':'+s.phase+':'+s.step;if(assistKey!==assistStep){window.FighterAssist.clear(root);assistStep=assistKey;}
     $('ty-pause').disabled=s.phase!=='running';$('ty-pause').textContent=s.paused?'Fortsetzen':'Pause';
     const reason=T.ready(s,s.mode==='AS');
     $('ty-warning').textContent=s.paused?'PAUSE':s.phase==='complete'?'TARGET HIT':reason||'SHOOT · TRAINING WINDOW';
@@ -86,10 +88,12 @@
     if(lastRadio!==s.radio){$('ty-radio').textContent=s.radio;lastRadio=s.radio;speak();}
     if(s.phase==='complete'&&!progress[s.mission]){progress[s.mission]=true;try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{storage=false;}}
   }
-  function choose(id){s=T.createState(id);spoken='';lastPanel='';lastRadio='';sidebar='lesson';zoom='';$('ty-cockpit').removeAttribute('data-zoom');window.speechSynthesis?.cancel();render();}
+  function choose(id){window.FighterAssist.clear(root);s=T.createState(id);spoken='';lastPanel='';lastRadio='';sidebar='lesson';zoom='';$('ty-cockpit').removeAttribute('data-zoom');window.speechSynthesis?.cancel();render();}
   function showCourse(){const dialog=$('ty-dialog');$('ty-dialog-content').innerHTML=`<button data-t-action="dialog-close" class="ty-dialog-close" aria-label="Schließen">×</button><p class="eyebrow">TYPHOON / 12 MISSIONEN</p><h2 id="ty-dialog-title">Ein System nach dem anderen</h2><p>Alle Übungen sind direkt wählbar. Dein Hornet-Fortschritt bleibt getrennt gespeichert.</p><div class="ty-course-grid">${T.missions.map((m,i)=>b('mission',`<small>${String(i+1).padStart(2,'0')} ${progress[m.id]?'✓ ABGESCHLOSSEN':''}</small><strong>${esc(m.title)}</strong><span>${esc(m.intro)}</span>`,m.id)).join('')}</div><p class="ty-limits">${storage?'Fortschritt wird lokal im Browser gespeichert.':'Speicher nicht verfügbar: Fortschritt nur für diese Sitzung.'}</p>`;dialog.showModal();}
   function guideOpen(id){if(id)guide=id;sidebar='guide';renderGuide();render();}
   function act(a,v){
+    if(a==='assist'){if(s.phase==='running'){zoom='';$('ty-cockpit').removeAttribute('data-zoom');render();window.FighterAssist.flash(root,window.FighterAssist.typhoonTargets(s,T));}return;}
+    window.FighterAssist.clear(root);
     if(a==='aircraft'){A.menu();return;}
     if(a==='course'){showCourse();return;}
     if(a==='guide'||a==='read-guide'){guideOpen(a==='read-guide'?v:undefined);return;}
@@ -116,5 +120,5 @@
     if(map[e.code]){e.preventDefault();act(...map[e.code]);}
   });
   let previous=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.3,(now-previous)/1000);previous=now;if(A.isActive('typhoon')&&!$('ty-dialog').open){T.tick(s,dt);render();}},80);
-  A.register('typhoon',{enter(){renderGuide();render();},leave(){if($('ty-dialog').open)$('ty-dialog').close();window.speechSynthesis?.cancel();}});
+  A.register('typhoon',{enter(){renderGuide();render();},leave(){window.FighterAssist.clear(root);if($('ty-dialog').open)$('ty-dialog').close();window.speechSynthesis?.cancel();}});
 })();

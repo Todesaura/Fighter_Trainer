@@ -24,6 +24,7 @@
   <script defer src="src/aircraft.js"></script>
   <script defer src="src/app.js"></script>
   <script defer src="src/typhoon-displays.js"></script>
+<script defer src="src/assist.js"></script>
 <script defer src="src/typhoon-ui.js"></script>
 </head>
 <body>
@@ -60,7 +61,7 @@
   <main>
     <section class="mission-heading" aria-labelledby="mission-title">
       <div><p class="eyebrow">TRAINING / LUFT–LUFT / MISSION <span id="mission-number">01</span></p><h1 id="mission-title">Der erste Abschuss</h1><p id="mission-subtitle">AIM-9M · Infrarotsucher</p></div>
-      <div class="mission-meta"><span class="meta-item"><small>ÜBUNGSZIELE</small><strong id="kill-count">0 <em>/ 1</em></strong></span><span class="meta-item"><small>MISSIONSZEIT</small><strong id="mission-time">00:00</strong></span><button id="pause-button" class="button secondary" disabled>Ⅱ <span>Pause</span></button></div>
+      <div class="mission-meta"><span class="meta-item"><small>ÜBUNGSZIELE</small><strong id="kill-count">0 <em>/ 1</em></strong></span><span class="meta-item"><small>MISSIONSZEIT</small><strong id="mission-time">00:00</strong></span><button id="pause-button" class="button secondary" disabled>Ⅱ <span>Pause</span></button><button id="assist-button" class="button secondary" title="Gesuchtes Bedienelement kurz gelb markieren" disabled>Assist Mode</button></div>
     </section>
     <div class="workspace">
       <section class="flight-station" aria-label="Virtuelles Cockpit">

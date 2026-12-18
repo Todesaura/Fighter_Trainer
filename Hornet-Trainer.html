@@ -179,6 +179,12 @@ main{max-width:none;padding:0 8px 6px}
 .ty-sidebar{position:sticky;top:12px;align-self:start}
 @media(max-width:620px){.ty-sidebar{position:static}}
 
+/* Brief, repeatable assist cue without changing the simulation. */
+.assist-flash{animation:assist-target-flash .5s ease-in-out 3!important;outline:3px solid transparent;outline-offset:3px;position:relative;z-index:10}
+@keyframes assist-target-flash{0%,100%{outline-color:transparent;box-shadow:none}45%,65%{outline-color:#ffe45c;box-shadow:0 0 15px 4px #ffe45c99;background-color:#ffe45c55}}
+svg .assist-flash{filter:drop-shadow(0 0 5px #ffe45c);stroke:#ffe45c!important}
+@media(prefers-reduced-motion:reduce){.assist-flash{animation:none!important;outline-color:#ffe45c;box-shadow:0 0 0 3px #ffe45c66}}
+
 </style>
   <script>
 (function (root) {
@@ -2172,6 +2178,58 @@ main{max-width:none;padding:0 8px 6px}
       {id:'t12',title:'Typhoon: der Abfangauftrag',intro:'Verbinde die bekannten Systeme im Luftkampf. Datenlink, DASS, Entfernungsskala, Antennenhöhe, Zielverfolgung und Freigaben werden weiterhin einzeln geführt.',guide:'intercept',distant:true,
         steps:[dl(),...dass(),range80(),elevation(),...radar(),weapon('METEOR'),...finish()]}
     ];
+    const instructions={
+      stores:'Öffne rechts über MENU das Format STORES, um die verfügbaren Waffen und ihre Restbestände vor der Auswahl zu prüfen.',
+      'cool-on':'Drücke IR COOL auf der linken Systemkonsole, um die Kühlung des ausgewählten IR-Suchers einzuschalten.',
+      'cool-ready':'Warte bei eingeschaltetem IR COOL vier Sekunden, bis der Sucher für die Zielerfassung bereit ist.',
+      'hmd-on':'Drücke HMD im oberen Bedienfeld, um dem IR-Sucher über den festen Helm-Übungsblick die Richtung zu Ziel A vorzugeben.',
+      'ir-check':'Prüfe IR LOCK am Zielhinweis zu A, um die tatsächliche Suchererfassung vom bloßen Helmhinweis zu unterscheiden.',
+      mass:'Drücke MASS LIVE links auf der Systemkonsole, um die zentrale Waffenfreigabe als erste der drei erforderlichen Freigaben zu setzen.',
+      live:'Drücke WEAPON LIVE neben den MASS-Tasten, um den Waffenstatus von TRAIN auf LIVE zu schalten.',
+      arm:'Drücke ARM auf der rechten HOTAS-Konsole, um die dritte Waffenfreigabe zu setzen.',
+      ready:'Prüfe Ziel A und SHOOT im HUD vor dem Schuss; bei INHIBIT nennt das Warnfeld die noch fehlende Voraussetzung.',
+      launch:'Drücke A/A TRIGGER rechts oder die Leertaste, um die ausgewählte Waffe auf das erfasste Ziel A abzugeben.',
+      hit:'Warte auf Target A hit und halte bei Radarwaffen RADAR, XMIT und den Zieltrack bis zum Wechsel von ACT auf TTG, damit die Radarunterstützung nicht vorzeitig abbricht.',
+      'radar-on':'Drücke RADAR ON auf der linken Systemkonsole, um das Radargerät einzuschalten; für die Suche brauchst du zusätzlich XMIT NORM und für Identifikationshinweise IFF.',
+      xmit:'Drücke XMIT NORM auf der linken Systemkonsole, um die Radarsendung freizugeben und Kontakte im eingestellten Suchbereich zu erfassen.',
+      iff:'Drücke IFF NORM links auf der Systemkonsole, um Identifikationshinweise zu erhalten; eine fehlende Antwort allein bedeutet nicht feindlich.',
+      focus:'Öffne links bei Bedarf über MENU das Format ATTK und wähle mit FOCUS die Anzeige L, damit der Cursor das linke Display bedient.',
+      cursor:'Lege den gelben Cursor mit den Pfeiltasten auf Kontakt A, um das Ziel für die anschließende Bestätigung zu markieren.',
+      track:'Drücke CURSOR DEPRESS rechts oder Enter, um den markierten Kontakt A zu bestätigen und die Radarverfolgung STT aufzubauen.',
+      'dl-on':'Drücke DL ON links auf der Systemkonsole, um die fremden AWACS-Lageinformationen einzublenden, die noch keinen eigenen Radarlock liefern.',
+      'dl-read':'Prüfe DATALINK am HUD-Zielhinweis zu A, um den fremden Kontakt von einer eigenen Radarerfassung zu unterscheiden.',
+      range80:'Drücke RNG an der linken ATTK-Randtaste bis 80 NM, damit der entfernte Kontakt innerhalb der dargestellten Entfernung liegt.',
+      elevation:'Drücke EL + an der linken ATTK-Randtaste bis EL 10, damit die Höhenabdeckung den hohen Kontakt bei 40 KFT umfasst.',
+      pirate:'Drücke PIRATE ON links auf der Systemkonsole, um den passiven Winkelhinweis zu A ohne gemessene Radarentfernung einzublenden.',
+      'pirate-read':'Prüfe IRST / RANGE - auf ATTK, um den passiven Winkelhinweis von einem Radartrack und dem Lock des Waffensuchers zu unterscheiden.',
+      'acm-mode':'Drücke ACM HUD auf der rechten HOTAS-Konsole, um den begrenzten Radarsuchraum für nahe Ziele vor dem Flugzeug auszuwählen.',
+      'acm-track':'Warte bei eingeschaltetem RADAR und XMIT etwa zwei Sekunden auf den STT-Rahmen um A, der die automatische ACM-Erfassung bestätigt.',
+      'dass-on':'Drücke DASS ON links auf der Systemkonsole, um den unabhängig vom eigenen Radar arbeitenden Warnempfänger einzuschalten.',
+      'dass-page':'Öffne rechts über MENU das Format DASS, um die Richtungen der empfangenen Radar-Emitter zu sehen.',
+      'dass-read':'Suche SA-6 rechts hinten in der DASS-Rundumsicht; die Ringe zeigen Priorität und keine präzise Entfernung zum Emitter.',
+      program:'Drücke DASS PGM oben am Bedienfeld bis TRAIN P3, um das Übungspaket mit zwei Chaff und zwei Flares auszuwählen.',
+      dispense:'Drücke DISPENSE rechts einmal, um TRAIN P3 auszugeben und den Bestand um zwei Chaff und zwei Flares zu verringern.',
+      stock:'Prüfe nach einer P3-Ausgabe C 58 und F 58 unten auf DASS, um den tatsächlichen Verbrauch gegenüber dem Ausgangsbestand 60/60 zu bestätigen.',
+      emerg:'Drücke EMERG rechts einmal, um das separate Notpaket mit zusätzlich vier Chaff und vier Flares auszugeben.',
+      range20:'Drücke RNG am linken ATTK bis 20 NM, um den dargestellten Entfernungsbereich zu verkleinern.',
+      'range-read':'Prüfe 20 NM oben auf ATTK; die Skala begrenzt die dargestellte Entfernung und verändert weder Suchwinkel noch Waffenleistung.',
+      range40:'Drücke RNG am linken ATTK bis 40 NM, damit der vorbereitete Kontakt nach der Radaraktivierung im dargestellten Bereich liegt.',
+      release:'Drücke RTN SEARCH rechts oder U, um die STT-Verfolgung zu lösen und zur Radarsuche zurückzukehren.',
+      declutter:'Drücke bei eingeschaltetem HUD die Taste DCL oben im Bedienfeld, um ergänzende Angaben auszublenden.',
+      'declutter-read':'Vergleiche das reduzierte HUD mit der vorherigen Anzeige; Kurs, Fahrt und Höhe bleiben trotz ausgeblendeter Zusatzangaben sichtbar.',
+      restore:'Drücke DCL erneut, um die vollständige HUD-Darstellung mit den ergänzenden Angaben wiederherzustellen.',
+      'dl-off':'Schalte DL links wieder aus und halte den Radartrack auf A, um die Unabhängigkeit der eigenen Verfolgung vom Datenlink zu prüfen.',
+      'local-read':'Prüfe bei ausgeschaltetem DL den Hinweis RADAR STT auf ATTK, der die weiterhin bestehende eigene Verfolgung von A bestätigt.',
+      'amraam-read':'Prüfe AIM-120C und den Restbestand auf STORES, um die gewählte Waffenart vor dem Wechsel zu Meteor zu bestätigen.'
+    };
+    for(const m of missions)for(const p of m.steps){
+      const id=p.id.replace(/-again$/,'');
+      if(id.startsWith('weapon-')){
+        const name=id.slice(7),short=['ASRAAM','IRIS-T','AIM-9M'].includes(name);
+        p.instruction=name==='GUN'?'Drücke GUN auf der rechten HOTAS-Konsole, um die Kanone auszuwählen und ihren Munitionsbestand auf STORES zu prüfen.':`Drücke ${short?'SR':'M/L'} auf der rechten HOTAS-Konsole bis ${name}, um diesen Waffentyp für den Luftkampf auszuwählen.`;
+      }else p.instruction=instructions[id];
+      if(!p.instruction)throw Error('Fehlende Aufgabenanweisung: '+m.id+'/'+p.id);
+    }
     return missions;
   }
   const api={createLessons};
@@ -2197,7 +2255,7 @@ main{max-width:none;padding:0 8px 6px}
       engineL:!m.cold,engineR:!m.cold,ins:!m.cold,align:0,timeSet:false,airborne:!m.cold,
       radar:false,xmit:false,iff:false,dl:false,dass:false,pirate:false,ecm:false,coolOn:false,cool:0,irLock:false,hmd:false,hud:true,declutter:false,laser:false,
       mass:'SAFE',weaponLive:false,hotasArm:false,weapon:null,mode:'NAV',range:40,elevation:0,acm:'OFF',acmTime:0,
-      pages:{L:'ATTK',C:'MAP',R:m.cold?'ENG':'STORES'},menus:{L:false,C:false,R:false},focus:'L',cursor:{x:.5,y:m.distant?.25:m.near?.875:.3},lock:null,
+      pages:{L:'ATTK',C:'MAP',R:m.cold?'ENG':'STORES'},menus:{L:false,C:false,R:false},formatSelections:{},focus:'L',cursor:{x:.5,y:m.distant?.25:m.near?.875:.3},lock:null,
       stp:1,north:false,mapRange:20,heading:0,desiredHeading:0,bank:0,entryMode:'COM1',buffer:'',entered:{},com1:'305.000',com2:'127.500',tacan:'',ils:'',qnh:1013,bingo:1200,gpws:50,
       stocks:Object.fromEntries(Object.entries(weapons).map(([k,v])=>[k,v.stock])),chaff:60,flares:60,program:1,dispensed:0,emerg:0,
       releasedTrack:false,reacquired:false,kills:0,shot:null,hitAge:null,identified:false,targetDead:false,closing:0,lastProgram:null,
@@ -2266,7 +2324,7 @@ main{max-width:none;padding:0 8px 6px}
       case 'range':s.range=[20,40,80][([20,40,80].indexOf(s.range)+1)%3];break;
       case 'mapRange':s.mapRange=[20,40,80][([20,40,80].indexOf(s.mapRange)+1)%3];break;
       case 'elevation':s.elevation=Math.max(-20,Math.min(20,s.elevation+(v>0?5:-5)));break;
-      case 'page':if(!v||!['L','C','R'].includes(v.side)||!['ATTK','MAP','STORES','DASS','ENG','FUEL','NAV'].includes(v.page))return false;s.pages[v.side]=v.page;s.menus[v.side]=false;s.focus=v.side;break;
+      case 'page':if(!v||!['L','C','R'].includes(v.side)||!['ATTK','MAP','STORES','DASS','ENG','FUEL','NAV'].includes(v.page))return false;s.pages[v.side]=v.page;s.menus[v.side]=false;s.formatSelections[v.side]={page:v.page,step:s.step};s.focus=v.side;break;
       case 'menu':if(!['L','C','R'].includes(v))return false;s.menus[v]=!s.menus[v];s.focus=v;break;
       case 'designate':if(s.pages[s.focus]==='MAP'){const pts=[[.25,.25,5],[.7,.35,6],[.5,.75,1]];const p=pts.find(p=>{const v=mapPoint(s,p[0],p[1]);return Math.hypot(s.cursor.x-v.x,s.cursor.y-v.y)<.13;});if(!p)return say(s,'Cursor über einen Kartenpunkt bewegen.');s.stp=p[2];s.desiredHeading=s.stp===5?40:s.stp===6?20:0;break;}if(s.pages[s.focus]!=='ATTK')return say(s,'Für Radarverfolgung FOCUS L und ATTK wählen.');{const g=geometry(s);if(g.local&&Math.hypot(s.cursor.x-g.x,s.cursor.y-g.y)<.13){s.lock='A';if(s.releasedTrack)s.reacquired=true;s.identified=s.iff;s.radio='Pilot: Contact A, radar track established.';}else{s.lock=null;return say(s,g.local?'Cursor näher zum A-Symbol bewegen.':'Kein lokaler Track am Cursor: RADAR, XMIT, RNG und ELEV prüfen.');}}break;
       case 'release':if(s.lock==='A')s.releasedTrack=true;s.lock=null;s.acm='OFF';break;
@@ -2618,6 +2676,7 @@ window.addEventListener("DOMContentLoaded", function () {
     $('trigger-button').classList.toggle('ready', r.ready);
     $('trigger-button').title = r.ready ? 'Abzug betätigen · Leertaste' : r.reason;
     $('weapon-ready').textContent = tutorial ? 'HUD-FRAGE AM RECHTEN DDI' : r.ready ? 'SHOOT · BEREIT' : s.shots.some(p => p.status === 'flying') ? 'FLUGKÖRPER UNTERWEGS' : 'WAFFE NICHT BEREIT';
+    $('assist-button').disabled=s.phase!=='running';
     $('pause-button').disabled = s.phase !== 'running';
     setScreen('pause-button', s.paused ? '▶ <span>Fortsetzen</span>' : 'Ⅱ <span>Pause</span>');
     $('hint-button').disabled = s.phase !== 'running' || s.paused;
@@ -2761,6 +2820,13 @@ window.addEventListener("DOMContentLoaded", function () {
       if (performance.now() >= completionDue && !$('modal').open) finishMission();
     }
   }
+  function assist() {
+    if(s.phase!=='running')return;
+    const next=H.goals(s).find(g=>!g.done);if(!next)return;
+    setZoom(null);
+    const selectors=next.focus==='advancedAnswer'?['#question-answers']:[`[data-guide="${next.focus}"]`,`[data-hud-part="${next.focus}"]`];
+    window.FighterAssist.flash($('hornet-app'),selectors);
+  }
   function clearHint() { document.querySelectorAll('.guide-highlight').forEach(e => e.classList.remove('guide-highlight')); clearTimeout(hintTimer); }
   function hint() {
     if (s.phase !== 'running' || s.paused) return;
@@ -2810,7 +2876,7 @@ window.addEventListener("DOMContentLoaded", function () {
   function chooseMission(id) {
     stopTdc(); effects = FX.create();
     cancelRadio();
-    clearHint(); hintUntil = 0; hintText = ''; questionFeedback = null; s = H.createState(id); lastNotice = ''; lastTasks = ''; lastEvent = 0;
+    window.FighterAssist.clear($('hornet-app'));clearHint(); hintUntil = 0; hintText = ''; questionFeedback = null; s = H.createState(id); lastNotice = ''; lastTasks = ''; lastEvent = 0;
     pausedForModal = false; completionShown = false; completionDue = null; activeUfcField = 'nav-lat'; setZoom(null);
     $('radio-speaker').textContent = 'RANGE CONTROL'; $('radio-caption').textContent = 'Standing by.';
     $('radio-translation').textContent = 'Bereit für die nächste Übung.';
@@ -2918,6 +2984,7 @@ window.addEventListener("DOMContentLoaded", function () {
   $('missions-button').addEventListener('click', showMissions);
   $('help-button').addEventListener('click', showHelp);
   $('sources-button').addEventListener('click', showSources);
+  $('assist-button').addEventListener('click',assist);
   $('pause-button').addEventListener('click', () => act('pause'));
   $('hint-button').addEventListener('click', hint);
   $('question-answers').addEventListener('click', e => {
@@ -3013,7 +3080,7 @@ window.addEventListener("DOMContentLoaded", function () {
     if(s.menus[side])return markup+text(35,100,'FORMAT VIA BEZEL')+text(35,135,'RANDTASTE WÄHLEN');
     if(!s.battery&&!s.gen)return text(60,160,'NO ELECTRICAL POWER');
     if(page==='ATTK'){
-      markup+=`<g stroke="#29443d" fill="none"><path d="M30 40H290V280H30Z M30 100H290 M30 160H290 M30 220H290 M95 40V280 M160 40V280 M225 40V280"/></g>${text(23,307,'−60°')}${text(140,307,'OWN')}${text(265,307,'+60°')}${text(240,42,s.range+' NM')}${text(35,62,'EL '+s.elevation+'°')}${text(35,80,`${10+s.elevation*1.5}–${30+s.elevation*1.5} KFT`)}${text(38,278,s.radar&&s.xmit?'RADAR '+(s.lock?'STT':s.acm!=='OFF'?'ACM '+s.acm:'TWS'):'RADAR SILENT')}`;
+      markup+=`<g stroke="#29443d" fill="none"><path d="M30 40H290V280H30Z M30 100H290 M30 160H290 M30 220H290 M95 40V280 M160 40V280 M225 40V280"/></g>${text(23,307,'−60°')}${text(140,307,'OWN')}${text(265,307,'+60°')}${text(240,42,s.range+' NM','data-assist-field="radar-range"')}${text(35,62,'EL '+s.elevation+'°')}${text(35,80,`${10+s.elevation*1.5}–${30+s.elevation*1.5} KFT`)}${text(38,278,s.radar&&s.xmit?'RADAR '+(s.lock?'STT':s.acm!=='OFF'?'ACM '+s.acm:'TWS'):'RADAR SILENT','data-assist-field="radar-status"')}`;
       if(g.known&&g.ranged&&g.x>=0&&g.x<=1&&g.y>=0&&g.y<=1)markup+='<g data-target="A" data-sensor="'+g.source+'">'+symbol(30+g.x*260,40+g.y*240,'A '+g.source,g.ir?'ir':s.iff||s.dl?'hostile':'unknown',!g.radar,s.lock==='A'||g.ir)+'</g>';
       if(!g.radar&&(g.ir||g.visual))markup+=text(35,97,'HMD / IR - TRAIN RANGE','font-size="9"');
       if(s.dl||s.radar&&s.xmit){markup+=symbol(90,180,'F','friend',s.dl&&!s.radar);markup+=symbol(235,130,'U','unknown',s.dl&&!s.radar);}
@@ -3025,11 +3092,12 @@ window.addEventListener("DOMContentLoaded", function () {
       const p=T.mapTarget(s);if(p&&p.onScale)markup+='<g data-target="A" data-sensor="'+p.source+'">'+symbol(p.x,p.y,'A',p.ir?'ir':'hostile',!p.radar,s.lock==='A'||p.ir)+'</g>';else if(p)markup+=text(40,70,'A OUTSIDE MAP RANGE','font-size="10"');else if(g.pirate)markup+=text(40,70,'A IRST / BEARING ONLY','font-size="10"');
     }else if(page==='STORES'){
       markup+=`<path d="M160 55l16 75 55 65v15l-64-23-7 62-7-62-64 23v-15l55-65Z" fill="#172f2a" stroke="#5d9a83"/>`;
-      Object.entries(s.stocks).filter(([name])=>T.weapons[name].type!=='LGB').forEach(([name,n],i)=>{markup+=text(22,58+i*26,`${name===s.weapon?'>':' '} ${name}`,`fill="${name===s.weapon?'#d8dc9c':'#88cda6'}"`)+text(269,58+i*26,n);});markup+=text(25,290,`MASS ${s.mass} / ${s.weaponLive?'LIVE':'TRAIN'} / ${s.hotasArm?'ARM':'SAFE'}`);
+      markup+='<g data-assist-field="stores-stock">';
+      Object.entries(s.stocks).filter(([name])=>T.weapons[name].type!=='LGB').forEach(([name,n],i)=>{markup+='<g data-assist-field="store-'+name+'">'+text(22,58+i*26,`${name===s.weapon?'>':' '} ${name}`,`fill="${name===s.weapon?'#d8dc9c':'#88cda6'}"`)+text(269,58+i*26,n)+'</g>';});markup+='</g>';markup+=text(25,290,`MASS ${s.mass} / ${s.weaponLive?'LIVE':'TRAIN'} / ${s.hotasArm?'ARM':'SAFE'}`);
     }else if(page==='DASS'){
       markup+=`<g fill="none" stroke="#3e6556"><circle cx="160" cy="160" r="110"/><circle cx="160" cy="160" r="65"/>${line(160,42,160,278)}${line(42,160,278,160)}</g><path d="M160 147l7 23-7-5-7 5Z" fill="#a7e9bc"/>`;
-      if(s.dass)markup+=symbol(230,225,'SA-6','hostile')+symbol(115,74,'AIR','unknown');else markup+=text(100,130,'DASS OFF');
-      markup+=text(30,290,`C ${s.chaff}  F ${s.flares}  TRAIN P${s.program}`)+text(45,48,'PRIORITY / NOT RANGE');
+      if(s.dass)markup+='<g data-assist-field="dass-emitter">'+symbol(230,225,'SA-6','hostile')+'</g>'+symbol(115,74,'AIR','unknown');else markup+=text(100,130,'DASS OFF');
+      markup+=text(30,290,`C ${s.chaff}  F ${s.flares}  TRAIN P${s.program}`,'data-assist-field="cm-stock"')+text(45,48,'PRIORITY / NOT RANGE');
     }else if(page==='ENG'){
       const on=s.engineL||s.engineR;markup+=text(38,65,'ENGINE   L     R')+text(38,102,`RPM %   ${s.engineL?'64':'00'}    ${s.engineR?'64':'00'}`)+text(38,138,`TEMP C  ${s.engineL?'480':'020'}   ${s.engineR?'480':'020'}`)+text(38,174,`APU      ${s.apu}`)+text(38,210,s.ins?'INS ALIGNED':s.timeSet?`INS ALIGN ${Math.max(0,8-s.align).toFixed(0)} S`:'INS: SET SYS TIME')+text(38,248,on?'TRAINING VALUES':'ENGINES STOPPED');
     }else if(page==='FUEL'){
@@ -3050,21 +3118,81 @@ window.addEventListener("DOMContentLoaded", function () {
     const p=T.picture(s);
     if(p.known){const off=Math.abs(p.rel)>25,x=off?(p.rel<0?55:445):250+p.rel*7;
       h+='<g data-target="A" data-sensor="'+p.source+'">'+(off?text(x,97,(p.rel<0?'← ':'→ ')+Math.round(Math.abs(p.rel))+'°'):symbol(x,97,'A',p.ir?'ir':'hostile',!p.radar,s.lock==='A'||p.ir))+text(160,58,'A / '+p.source,'font-size="11"')+'</g>';
-      if(p.ir)h+=text(213,72,'IR LOCK');if(p.visual&&!p.ir)h+=text(165,73,'HMD CUE - NO IR LOCK','font-size="10"');
+      if(p.ir)h+=text(213,72,'IR LOCK','data-assist-field="ir-lock"');if(p.visual&&!p.ir)h+=text(165,73,'HMD CUE - NO IR LOCK','font-size="10"');
     }
-    if((s.lock||s.irLock)&&w&&['ARH','IR'].includes(w.type)){h+=`<path d="M415 58v130m-5-110h10m-10 70h10" fill="none"/><rect x="410" y="102" width="10" height="35" fill="#9fe7a5" fill-opacity=".25"/>${text(430,99,'RNE')}${text(429,157,r.toFixed(0))}${text(211,173,T.ready(s)?'INHIBIT':'SHOOT')}${text(420,181,'TRAIN')}`;}
+    if((s.lock||s.irLock)&&w&&['ARH','IR'].includes(w.type)){h+=`<path d="M415 58v130m-5-110h10m-10 70h10" fill="none"/><rect x="410" y="102" width="10" height="35" fill="#9fe7a5" fill-opacity=".25"/>${text(430,99,'RNE')}${text(429,157,r.toFixed(0))}${text(211,173,T.ready(s)?'INHIBIT':'SHOOT','data-assist-field="weapon-ready"')}${text(420,181,'TRAIN')}`;}
     if(s.mode==='AS'){const win=T.releaseWindow(s);h+=`<path d="M250 55v140M235 ${win?160:120}h30M235 160h30" fill="none"/>${text(210,58,'L1688')}${text(210,177,win?'RELEASE':'ALIGN')}`;}
-    if(s.weapon==='GUN')h+=`<circle cx="250" cy="97" r="19" fill="none"/>${text(210,172,T.ready(s)?'INHIBIT':'SHOOT')}`;
-    if(s.shot)h+=text(155,248,`A / ${s.shot.active?'TTG '+Math.max(0,Math.ceil(s.shot.duration-s.shot.age)):'ACT '+Math.max(0,Math.ceil(3-s.shot.age))} / ${s.shot.weapon}`);
+    if(s.weapon==='GUN')h+=`<circle cx="250" cy="97" r="19" fill="none"/>${text(210,172,T.ready(s)?'INHIBIT':'SHOOT','data-assist-field="weapon-ready"')}`;
+    if(s.shot)h+=text(155,248,`A / ${s.shot.active?'TTG '+Math.max(0,Math.ceil(s.shot.duration-s.shot.age)):'ACT '+Math.max(0,Math.ceil(3-s.shot.age))} / ${s.shot.weapon}`,'data-assist-field="shot-status"');
     return h;
   }
   function lessonStep(s) {
     const m=T.mission(s),p=m.steps[s.step];if(!p)return '';
     const enabled=!s.paused&&(!p.confirm||p.check(s));
-    return `<article data-lesson-step="${esc(p.id)}"><p class="eyebrow">AUFTRAG / SCHRITT ${s.step+1} VON ${m.steps.length}</p><progress max="${m.steps.length}" value="${s.step}"></progress><h2>${esc(p.title)}</h2><div class="ty-callout"><strong>So bedienst du es</strong><p>${esc(p.action)}</p></div><h3>Daran erkennst du es</h3><p>${esc(p.expected)}</p><h3>Warum dieser Schritt?</h3><p>${esc(p.why)}</p><details><summary>Wenn der Schritt offen bleibt</summary><p>${esc(p.without)}</p></details>${p.confirm?`<button type="button" class="ty-primary" data-t-action="continue" ${enabled?'':'disabled'}>Geprüft – weiter</button>`:''}<button type="button" data-t-action="read-guide" data-t-value="${esc(p.guide)}">System genauer erklären</button></article>`;
+    return `<article data-lesson-step="${esc(p.id)}"><p class="eyebrow">AUFTRAG / SCHRITT ${s.step+1} VON ${m.steps.length}</p><progress max="${m.steps.length}" value="${s.step}"></progress><h2>${esc(p.title)}</h2><p class="ty-instruction">${esc(p.instruction)}</p>${p.confirm?`<button type="button" class="ty-primary" data-t-action="continue" ${enabled?'':'disabled'}>Geprüft – weiter</button>`:''}<button type="button" data-t-action="read-guide" data-t-value="${esc(p.guide)}">System genauer erklären</button></article>`;
   }
   const api={screen,hud,lessonStep};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TyphoonDisplays=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(root){
+  'use strict';
+  const active=new WeakMap();
+  const button=(action,value)=>`[data-t-action="${action}"]${value===undefined?'':`[data-t-value="${value}"]`}`;
+  const bezel=(side,index)=>button('osb',side+':'+index);
+  function page(s,side,name,field,open=false){
+    if(s.menus[side])return [bezel(side,['ATTK','MAP','STORES','DASS','ENG','FUEL','NAV'].indexOf(name))];
+    const selected=s.formatSelections?.[side];
+    if(s.pages[side]!==name||open&&!(selected?.page===name&&selected.step===s.step))return [bezel(side,0)];
+    return ['#ty-screen-'+side+(field?' '+field:'')];
+  }
+  function typhoonTargets(s,T){
+    if(s.phase!=='running')return [];
+    const p=T.mission(s).steps[s.step];if(!p)return [];
+    const id=p.id.replace(/-again$/,'');
+    if(id.startsWith('weapon-'))return [button(id==='weapon-GUN'?'weapon':['ASRAAM','IRIS-T','AIM-9M'].includes(id.slice(7))?'sr':'ml',id==='weapon-GUN'?'GUN':undefined)];
+    const attack=field=>page(s,'L','ATTK',field);
+    const cursor=()=>s.pages.L!=='ATTK'||s.menus.L?attack():s.focus!=='L'?[button('focus')]:['#ty-screen-L [data-target="A"]','.ty-arrows'];
+    const ranges=index=>s.pages.L!=='ATTK'||s.menus.L?attack():[bezel('L',index)];
+    const map={
+      stores:()=>page(s,'R','STORES','[data-assist-field="stores-stock"]',true),
+      'cool-on':()=>[button('cool')], 'cool-ready':()=>[button('cool'),'#ty-warning'],
+      'hmd-on':()=>[button('hmd')],
+      'ir-check':()=>!s.coolOn?[button('cool')]:!s.hmd&&s.lock!=='A'?[button('hmd')]:['#ty-hud [data-assist-field="ir-lock"]',...attack('[data-target="A"]')],
+      mass:()=>[button('mass','LIVE')],live:()=>[button('live')],arm:()=>[button('arm')],
+      ready:()=>!s.weaponLive?[button('live')]:s.mass!=='LIVE'?[button('mass','LIVE')]:!s.hotasArm?[button('arm')]:['#ty-warning','#ty-hud [data-assist-field="weapon-ready"]'],
+      launch:()=>[button('fire')],hit:()=>['#ty-hud [data-assist-field="shot-status"]',...attack('[data-target="A"]')],
+      'radar-on':()=>[button('radar')],xmit:()=>[button('xmit')],iff:()=>[button('iff')],
+      focus:()=>s.pages.L!=='ATTK'||s.menus.L?attack():[button('focus')],
+      cursor,track:()=>s.pages.L!=='ATTK'||s.menus.L?attack():s.focus!=='L'?[button('focus')]:[button('designate')],
+      'dl-on':()=>[button('dl')],'dl-read':()=>['#ty-hud [data-target="A"]',...attack('[data-target="A"]')],
+      range80:()=>ranges(1),elevation:()=>ranges(2),
+      pirate:()=>[button('pirate')],'pirate-read':()=>attack('[data-target="A"]'),
+      'acm-mode':()=>[button('acm','HUD')],'acm-track':()=>attack('[data-assist-field="radar-status"]'),
+      'dass-on':()=>[button('dass')],'dass-page':()=>page(s,'R','DASS',undefined,true),'dass-read':()=>page(s,'R','DASS','[data-assist-field="dass-emitter"]'),
+      program:()=>[button('program')],dispense:()=>[button('dispense')],stock:()=>page(s,'R','DASS','[data-assist-field="cm-stock"]'),emerg:()=>[button('emerg')],
+      range20:()=>ranges(1),'range-read':()=>attack('[data-assist-field="radar-range"]'),range40:()=>ranges(1),release:()=>[button('release')],
+      declutter:()=>[button(s.hud?'dcl':'hud')],'declutter-read':()=>['#ty-hud'],restore:()=>[button('dcl')],
+      'dl-off':()=>[button('dl')],'local-read':()=>attack('[data-assist-field="radar-status"]'),'amraam-read':()=>page(s,'R','STORES','[data-assist-field="store-AIM-120C"]')
+    };
+    return map[id]?.()||[];
+  }
+  function clear(container){
+    const previous=active.get(container);if(!previous)return;
+    clearTimeout(previous.timer);previous.elements.forEach(el=>el.classList.remove('assist-flash'));active.delete(container);
+  }
+  function flash(container,selectors){
+    clear(container);
+    const elements=[...new Set(selectors.flatMap(selector=>[...container.querySelectorAll(selector)]))];
+    if(!elements.length)return;
+    elements.forEach(el=>{void el.getBoundingClientRect();el.classList.add('assist-flash');});
+    elements[0].scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+    active.set(container,{elements,timer:setTimeout(()=>clear(container),1600)});
+  }
+  const api={typhoonTargets,flash,clear};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FighterAssist=api;
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
@@ -3082,7 +3210,7 @@ window.addEventListener("DOMContentLoaded", function () {
     return `<section class="ty-mhdd ty-mhdd-${side}" aria-label="${sideName[side]} MHDD"><header><span>${side} MHDD</span>${b('zoom','↗',side,`aria-label="${sideName[side]} MHDD vergrößern"`)}</header><div class="ty-display-unit"><div class="ty-edge ty-edge-left">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i}`,`aria-label="${side} Randtaste links ${i+1}"`)).join('')}</div><svg id="ty-screen-${side}" viewBox="0 0 320 320" aria-label="${sideName[side]} MHDD; Bedienung mit Randtasten und Cursor"></svg><div class="ty-edge ty-edge-right">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i+6}`,`aria-label="${side} Randtaste rechts ${i+1}"`)).join('')}</div><div class="ty-edge ty-edge-bottom">${Array.from({length:6},(_,i)=>b('osb','',`${side}:${i+12}`,`aria-label="${side} Randtaste unten ${i+1}"`)).join('')}</div></div><footer><span>◉ BRT</span><span id="ty-focus-${side}">XY CURSOR</span><span>CONT ◉</span></footer></section>`;
   }
   root.innerHTML=`<header class="ty-topbar"><button class="ty-back" data-t-action="aircraft">← Flugzeugwahl</button><div class="ty-brand">TYPHOON <small>SYSTEMS TRAINER</small></div><span class="ty-build">VIDEO-MOD / ÖFFENTLICHE QUELLEN</span><div class="ty-nav">${b('course','Missionen <span id="ty-course-count">0/12</span>')}${b('guide','Systemguide')}${b('audio','Funk AN','','id="ty-audio" aria-pressed="true"')}</div></header>
-    <main class="ty-main"><div class="ty-heading"><div><p class="eyebrow">EUROFIGHTER / SYSTEMS SCHOOL</p><h1 id="ty-mission-title"></h1></div><div class="ty-heading-actions"><span id="ty-time">00:00</span>${b('pause','Pause','','id="ty-pause"')}${b('restart','Neu starten')}</div></div>
+    <main class="ty-main"><div class="ty-heading"><div><p class="eyebrow">EUROFIGHTER / SYSTEMS SCHOOL</p><h1 id="ty-mission-title"></h1></div><div class="ty-heading-actions"><span id="ty-time">00:00</span>${b('pause','Pause','','id="ty-pause"')}${b('assist','Assist Mode','','id="ty-assist" title="Gesuchtes Bedienelement kurz gelb markieren"')}${b('restart','Neu starten')}</div></div>
     <div class="ty-workspace"><section class="ty-station" aria-label="Typhoon-Cockpit"><div class="ty-stationbar"><span id="ty-task-short">Briefing lesen</span>${b('zoom','Gesamtansicht','')}</div><div class="ty-cockpit" id="ty-cockpit">
     <div class="ty-exterior" aria-hidden="true"><div class="ty-landscape" id="ty-landscape"><div class="ty-clouds"></div><div class="ty-ground"></div></div></div><div class="ty-canopy"></div>
     <div class="ty-hud"><svg id="ty-hud" viewBox="0 0 500 260" aria-label="Typhoon HUD"></svg><div class="ty-impact" id="ty-impact" hidden><i></i><span></span></div></div>
@@ -3097,7 +3225,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <aside class="ty-sidebar" aria-label="Auftrag und Erklärung"><div class="ty-sidebar-tabs">${b('lesson','Auftrag','','id="ty-lesson-tab"')}${b('guide','Systemguide','','id="ty-guide-tab"')}</div><div id="ty-lesson-panel"></div><div id="ty-guide-panel" hidden><label for="ty-guide-select">SYSTEM WÄHLEN</label><select id="ty-guide-select">${G.sections.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select><article id="ty-guide-content"></article></div></aside></div></main>
     <dialog id="ty-dialog" aria-labelledby="ty-dialog-title"><div id="ty-dialog-content"></div></dialog>`;
   const $=id=>document.getElementById(id);
-  let s=T.createState(),zoom='',guide='overview',sidebar='lesson',spoken='',lastPanel='',lastRadio='',audio=true;
+  let s=T.createState(),zoom='',guide='overview',sidebar='lesson',spoken='',lastPanel='',lastRadio='',audio=true,assistStep='';
   let progress={},storage=true;
   const storageKey='typhoon-trainer-aircombat-v2';
   try {const current=localStorage.getItem(storageKey);const saved=JSON.parse(current||localStorage.getItem('typhoon-trainer-progress-v1')||'{}');if(!current)for(const id of ['t1','t7','t8','t9','t10','t11'])delete saved[id];for(const m of T.missions)if(saved?.[m.id]===true)progress[m.id]=true;}catch{storage=false;}
@@ -3121,15 +3249,17 @@ window.addEventListener("DOMContentLoaded", function () {
     const m=T.mission(s),step=m.steps[s.step];
     if(s.phase==='briefing')return `<p class="eyebrow">BRIEFING / ${s.mission.toUpperCase()}</p><h2>${esc(m.title)}</h2><p>${esc(m.intro)}</p><div class="ty-callout"><strong>Das lernst du</strong><p>${esc(m.steps.slice(0,4).map(x=>x.title).join(' · '))}</p></div><p>Keine Flugsteuerung. Zeiten und Waffenwirkung sind Übungswerte. ${m.ag?'Buddy-Lase: Code 1688.':'Abschluss: ein simuliertes Übungsziel treffen.'}</p>${b('start','Mission starten →','','class="ty-primary"')}${b('read-guide','Passendes Guidekapitel',m.guide)}`;
     if(s.phase==='complete')return `<p class="eyebrow">ÜBUNG ABGESCHLOSSEN</p><h2>Treffer bestätigt</h2><p>Du hast alle ${m.steps.length} Lernschritte abgeschlossen. Zeit: ${Math.floor(s.time)} s.</p><p>Der Treffer ist ein geskriptetes Lernergebnis. RNE und SHOOT sind keine Treffergarantie außerhalb dieser Übung.</p>${b('next','Nächste Mission →','','class="ty-primary"')}${b('course','Alle 12 Missionen')}${b('restart','Wiederholen')}`;
-    return window.TyphoonDisplays.lessonStep(s)+`<details class="ty-checklist"><summary>Alle Lernschritte (${s.step}/${m.steps.length})</summary><ol>${m.steps.map((x,i)=>`<li ${i<s.step?'class="done"':''}><details><summary>${esc(x.title)}</summary><p>${esc(x.action)}</p><p><strong>Daran erkennst du es:</strong> ${esc(x.expected)}</p><p><strong>Warum:</strong> ${esc(x.why)}</p></details></li>`).join('')}</ol></details><p class="ty-limits">Mod-Bedienmodell · öffentliche Quellen · schematische Übungswerte</p>`;
+    return window.TyphoonDisplays.lessonStep(s)+`<details class="ty-checklist"><summary>Alle Lernschritte (${s.step}/${m.steps.length})</summary><ol>${m.steps.map((x,i)=>`<li ${i<s.step?'class="done"':''}><details><summary>${esc(x.title)}</summary><p>${esc(x.instruction)}</p></details></li>`).join('')}</ol></details><p class="ty-limits">Mod-Bedienmodell · öffentliche Quellen · schematische Übungswerte</p>`;
 
   }
-  function renderGuide(){const g=G.sections.find(x=>x.id===guide)||G.sections[0];const steps=T.mission(s).steps.filter(p=>p.guide===g.id);const walkthrough=steps.length?'<h3>Schrittweise in dieser Mission</h3><ol>'+steps.map(p=>'<li><details><summary>'+esc(p.title)+'</summary><p>'+esc(p.action)+'</p><p><strong>Daran erkennst du es:</strong> '+esc(p.expected)+'</p><p><strong>Warum:</strong> '+esc(p.why)+'</p></details></li>').join('')+'</ol>':'';$('ty-guide-select').value=g.id;setHTML($('ty-guide-content'),`<span class="ty-guide-badge">${esc(g.status)}</span><h2>${esc(g.heading)}</h2><p>${esc(g.explanation)}</p><h3>So ist es im Trainer umgesetzt</h3><p>${esc(g.trainer)}</p>${walkthrough}<a href="${g.url}" target="_blank" rel="noopener">Video ab ${Math.floor(g.time/60)}:${String(g.time%60).padStart(2,'0')} ↗</a><p class="ty-limits">Quelle: Grim Reapers, Tutorial zum Community-Mod. Automatisches Transkript und ausgewählte Cockpitbilder ausgewertet; keine vollständige reale Typhoon-Betriebsanleitung.</p><a href="${G.manufacturer}" target="_blank" rel="noopener">Eurofighter: offizielle Systemübersicht ↗</a>`);}
+  function renderGuide(){const g=G.sections.find(x=>x.id===guide)||G.sections[0];const steps=T.mission(s).steps.filter(p=>p.guide===g.id);const walkthrough=steps.length?'<h3>Schrittweise in dieser Mission</h3><ol>'+steps.map(p=>'<li><details><summary>'+esc(p.title)+'</summary><p>'+esc(p.instruction)+'</p></details></li>').join('')+'</ol>':'';$('ty-guide-select').value=g.id;setHTML($('ty-guide-content'),`<span class="ty-guide-badge">${esc(g.status)}</span><h2>${esc(g.heading)}</h2><p>${esc(g.explanation)}</p><h3>So ist es im Trainer umgesetzt</h3><p>${esc(g.trainer)}</p>${walkthrough}<a href="${g.url}" target="_blank" rel="noopener">Video ab ${Math.floor(g.time/60)}:${String(g.time%60).padStart(2,'0')} ↗</a><p class="ty-limits">Quelle: Grim Reapers, Tutorial zum Community-Mod. Automatisches Transkript und ausgewählte Cockpitbilder ausgewertet; keine vollständige reale Typhoon-Betriebsanleitung.</p><a href="${G.manufacturer}" target="_blank" rel="noopener">Eurofighter: offizielle Systemübersicht ↗</a>`);}
   function render(){
     if(!A.isActive('typhoon'))return;
     $('ty-mission-title').textContent=s.mission.toUpperCase()+' · '+T.mission(s).title;
     $('ty-course-count').textContent=Object.keys(progress).length+'/12';
     $('ty-time').textContent=`${String(Math.floor(s.time/60)).padStart(2,'0')}:${String(Math.floor(s.time%60)).padStart(2,'0')}`;
+    $('ty-assist').disabled=s.phase!=='running';
+    const assistKey=s.mission+':'+s.phase+':'+s.step;if(assistKey!==assistStep){window.FighterAssist.clear(root);assistStep=assistKey;}
     $('ty-pause').disabled=s.phase!=='running';$('ty-pause').textContent=s.paused?'Fortsetzen':'Pause';
     const reason=T.ready(s,s.mode==='AS');
     $('ty-warning').textContent=s.paused?'PAUSE':s.phase==='complete'?'TARGET HIT':reason||'SHOOT · TRAINING WINDOW';
@@ -3158,10 +3288,12 @@ window.addEventListener("DOMContentLoaded", function () {
     if(lastRadio!==s.radio){$('ty-radio').textContent=s.radio;lastRadio=s.radio;speak();}
     if(s.phase==='complete'&&!progress[s.mission]){progress[s.mission]=true;try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{storage=false;}}
   }
-  function choose(id){s=T.createState(id);spoken='';lastPanel='';lastRadio='';sidebar='lesson';zoom='';$('ty-cockpit').removeAttribute('data-zoom');window.speechSynthesis?.cancel();render();}
+  function choose(id){window.FighterAssist.clear(root);s=T.createState(id);spoken='';lastPanel='';lastRadio='';sidebar='lesson';zoom='';$('ty-cockpit').removeAttribute('data-zoom');window.speechSynthesis?.cancel();render();}
   function showCourse(){const dialog=$('ty-dialog');$('ty-dialog-content').innerHTML=`<button data-t-action="dialog-close" class="ty-dialog-close" aria-label="Schließen">×</button><p class="eyebrow">TYPHOON / 12 MISSIONEN</p><h2 id="ty-dialog-title">Ein System nach dem anderen</h2><p>Alle Übungen sind direkt wählbar. Dein Hornet-Fortschritt bleibt getrennt gespeichert.</p><div class="ty-course-grid">${T.missions.map((m,i)=>b('mission',`<small>${String(i+1).padStart(2,'0')} ${progress[m.id]?'✓ ABGESCHLOSSEN':''}</small><strong>${esc(m.title)}</strong><span>${esc(m.intro)}</span>`,m.id)).join('')}</div><p class="ty-limits">${storage?'Fortschritt wird lokal im Browser gespeichert.':'Speicher nicht verfügbar: Fortschritt nur für diese Sitzung.'}</p>`;dialog.showModal();}
   function guideOpen(id){if(id)guide=id;sidebar='guide';renderGuide();render();}
   function act(a,v){
+    if(a==='assist'){if(s.phase==='running'){zoom='';$('ty-cockpit').removeAttribute('data-zoom');render();window.FighterAssist.flash(root,window.FighterAssist.typhoonTargets(s,T));}return;}
+    window.FighterAssist.clear(root);
     if(a==='aircraft'){A.menu();return;}
     if(a==='course'){showCourse();return;}
     if(a==='guide'||a==='read-guide'){guideOpen(a==='read-guide'?v:undefined);return;}
@@ -3188,7 +3320,7 @@ window.addEventListener("DOMContentLoaded", function () {
     if(map[e.code]){e.preventDefault();act(...map[e.code]);}
   });
   let previous=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.3,(now-previous)/1000);previous=now;if(A.isActive('typhoon')&&!$('ty-dialog').open){T.tick(s,dt);render();}},80);
-  A.register('typhoon',{enter(){renderGuide();render();},leave(){if($('ty-dialog').open)$('ty-dialog').close();window.speechSynthesis?.cancel();}});
+  A.register('typhoon',{enter(){renderGuide();render();},leave(){window.FighterAssist.clear(root);if($('ty-dialog').open)$('ty-dialog').close();window.speechSynthesis?.cancel();}});
 })();
 
 });
@@ -3228,7 +3360,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <main>
     <section class="mission-heading" aria-labelledby="mission-title">
       <div><p class="eyebrow">TRAINING / LUFT–LUFT / MISSION <span id="mission-number">01</span></p><h1 id="mission-title">Der erste Abschuss</h1><p id="mission-subtitle">AIM-9M · Infrarotsucher</p></div>
-      <div class="mission-meta"><span class="meta-item"><small>ÜBUNGSZIELE</small><strong id="kill-count">0 <em>/ 1</em></strong></span><span class="meta-item"><small>MISSIONSZEIT</small><strong id="mission-time">00:00</strong></span><button id="pause-button" class="button secondary" disabled>Ⅱ <span>Pause</span></button></div>
+      <div class="mission-meta"><span class="meta-item"><small>ÜBUNGSZIELE</small><strong id="kill-count">0 <em>/ 1</em></strong></span><span class="meta-item"><small>MISSIONSZEIT</small><strong id="mission-time">00:00</strong></span><button id="pause-button" class="button secondary" disabled>Ⅱ <span>Pause</span></button><button id="assist-button" class="button secondary" title="Gesuchtes Bedienelement kurz gelb markieren" disabled>Assist Mode</button></div>
     </section>
     <div class="workspace">
       <section class="flight-station" aria-label="Virtuelles Cockpit">

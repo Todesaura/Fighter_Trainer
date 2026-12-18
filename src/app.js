@@ -252,6 +252,7 @@
     $('trigger-button').classList.toggle('ready', r.ready);
     $('trigger-button').title = r.ready ? 'Abzug betätigen · Leertaste' : r.reason;
     $('weapon-ready').textContent = tutorial ? 'HUD-FRAGE AM RECHTEN DDI' : r.ready ? 'SHOOT · BEREIT' : s.shots.some(p => p.status === 'flying') ? 'FLUGKÖRPER UNTERWEGS' : 'WAFFE NICHT BEREIT';
+    $('assist-button').disabled=s.phase!=='running';
     $('pause-button').disabled = s.phase !== 'running';
     setScreen('pause-button', s.paused ? '▶ <span>Fortsetzen</span>' : 'Ⅱ <span>Pause</span>');
     $('hint-button').disabled = s.phase !== 'running' || s.paused;
@@ -395,6 +396,13 @@
       if (performance.now() >= completionDue && !$('modal').open) finishMission();
     }
   }
+  function assist() {
+    if(s.phase!=='running')return;
+    const next=H.goals(s).find(g=>!g.done);if(!next)return;
+    setZoom(null);
+    const selectors=next.focus==='advancedAnswer'?['#question-answers']:[`[data-guide="${next.focus}"]`,`[data-hud-part="${next.focus}"]`];
+    window.FighterAssist.flash($('hornet-app'),selectors);
+  }
   function clearHint() { document.querySelectorAll('.guide-highlight').forEach(e => e.classList.remove('guide-highlight')); clearTimeout(hintTimer); }
   function hint() {
     if (s.phase !== 'running' || s.paused) return;
@@ -444,7 +452,7 @@
   function chooseMission(id) {
     stopTdc(); effects = FX.create();
     cancelRadio();
-    clearHint(); hintUntil = 0; hintText = ''; questionFeedback = null; s = H.createState(id); lastNotice = ''; lastTasks = ''; lastEvent = 0;
+    window.FighterAssist.clear($('hornet-app'));clearHint(); hintUntil = 0; hintText = ''; questionFeedback = null; s = H.createState(id); lastNotice = ''; lastTasks = ''; lastEvent = 0;
     pausedForModal = false; completionShown = false; completionDue = null; activeUfcField = 'nav-lat'; setZoom(null);
     $('radio-speaker').textContent = 'RANGE CONTROL'; $('radio-caption').textContent = 'Standing by.';
     $('radio-translation').textContent = 'Bereit für die nächste Übung.';
@@ -552,6 +560,7 @@
   $('missions-button').addEventListener('click', showMissions);
   $('help-button').addEventListener('click', showHelp);
   $('sources-button').addEventListener('click', showSources);
+  $('assist-button').addEventListener('click',assist);
   $('pause-button').addEventListener('click', () => act('pause'));
   $('hint-button').addEventListener('click', hint);
   $('question-answers').addEventListener('click', e => {

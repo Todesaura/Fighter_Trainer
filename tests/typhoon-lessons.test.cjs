@@ -68,13 +68,13 @@ test('read-only observation steps cannot be acknowledged in advance',()=>{
   T.tick(s,1);assert.equal(T.mission(s).steps[s.step].id,'cursor');
 });
 
-test('lesson cards show the action, visible outcome and purpose without changing simulation',()=>{
+test('lesson cards use one concise instruction without separate explanation blocks',()=>{
   for(const m of T.missions){
     const s=T.createState(m.id);T.dispatch(s,'start');const p=m.steps[s.step],before=JSON.stringify(s);
     const html=D.lessonStep(s);
-    assert.ok(html.includes(p.id));assert.match(html,/So bedienst du es/);
-    assert.match(html,/Daran erkennst du es/);assert.match(html,/Warum dieser Schritt/);
-    assert.match(html,/Wenn der Schritt offen bleibt/);
+    assert.ok(html.includes(p.id));assert.ok(html.includes(p.instruction));
+    assert.equal((html.match(/class="ty-instruction"/g)||[]).length,1);
+    assert.doesNotMatch(html,/So bedienst du es|Daran erkennst du es|Warum dieser Schritt|Wenn der Schritt offen bleibt|<h3/);
     assert.equal(html.includes('data-t-action="continue"'),!!p.confirm);
     assert.equal(JSON.stringify(s),before);
   }
@@ -85,8 +85,7 @@ test('exported guide includes the complete small-step walkthrough for every miss
   assert.match(guide,/Schrittweise Tutorials/);
   for(const m of T.missions)for(const p of m.steps){
     assert.ok(guide.includes(p.title),m.id+'/'+p.id);
-    assert.ok(guide.includes(p.action),m.id+'/'+p.id);
-    assert.ok(guide.includes(p.expected),m.id+'/'+p.id);
+    assert.ok(guide.includes(p.instruction),m.id+'/'+p.id);
   }
 });
 

@@ -169,3 +169,9 @@ main{max-width:none;padding:0 8px 6px}
 @media(max-width:800px){.ty-cockpit{padding-top:145px}.ty-instrument-panel{grid-template-rows:125px auto auto}.ty-display-unit{grid-template-rows:auto 18px}.ty-startup-panel[open]{width:95%;bottom:4%}.ty-cockpit[data-zoom=L] .ty-mhdd-L,.ty-cockpit[data-zoom=C] .ty-mhdd-C,.ty-cockpit[data-zoom=R] .ty-mhdd-R{left:5%;width:90%;bottom:200px}}
 .ty-sidebar{position:sticky;top:12px;align-self:start}
 @media(max-width:620px){.ty-sidebar{position:static}}
+
+/* Brief, repeatable assist cue without changing the simulation. */
+.assist-flash{animation:assist-target-flash .5s ease-in-out 3!important;outline:3px solid transparent;outline-offset:3px;position:relative;z-index:10}
+@keyframes assist-target-flash{0%,100%{outline-color:transparent;box-shadow:none}45%,65%{outline-color:#ffe45c;box-shadow:0 0 15px 4px #ffe45c99;background-color:#ffe45c55}}
+svg .assist-flash{filter:drop-shadow(0 0 5px #ffe45c);stroke:#ffe45c!important}
+@media(prefers-reduced-motion:reduce){.assist-flash{animation:none!important;outline-color:#ffe45c;box-shadow:0 0 0 3px #ffe45c66}}

@@ -30,8 +30,8 @@ test('offline deliverable contains the current source with no external runtime d
   assert.doesNotMatch(html, /<script[^>]+\bsrc\s*=/i);
   assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"/i);
   assert.doesNotMatch(html, /<(?:img|iframe)[^>]+src="https?:/i);
-  for (const file of ['typhoon-guide','typhoon-lessons','typhoon-engine','aircraft','typhoon-displays','typhoon-ui']) assert.ok(html.includes(read('src/'+file+'.js')));
-  assert.equal([...html.matchAll(/<script>/g)].length, 18);
+  for (const file of ['typhoon-guide','typhoon-lessons','typhoon-engine','aircraft','assist','typhoon-displays','typhoon-ui']) assert.ok(html.includes(read('src/'+file+'.js')));
+  assert.equal([...html.matchAll(/<script>/g)].length, 19);
 });
 test('all bundled JavaScript blocks parse as standalone scripts', () => {
   const html = read('Hornet-Trainer.html');

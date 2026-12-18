@@ -1,5 +1,13 @@
 # Fighter Systems Trainer
 
+## Assist Mode
+
+Neben Pause liegt in beiden Cockpits **Assist Mode**: Ein Klick lässt das gesuchte Bedienelement des aktuellen Schritts kurz gelb blinken. Die Hilfe bedient keine Systeme und kostet keine Lernpunkte. Bei Menüfolgen zeigt sie zunächst auf MENU und nach dem Öffnen auf die passende Randtaste. Sie funktioniert auch während der Pause; bei reduzierter Bewegung wird das Ziel kurz ohne Blinken gelb umrandet.
+
+## Version 0.19.1 – kurze Aufgabenanweisungen
+
+Jeder Typhoon-Schritt zeigt eine zusammenhängende Anweisung mit Bedienort und dem nötigen Systemzusammenhang. Die getrennten Blöcke für Bedienung, Anzeige und Begründung entfallen auch in der Aufgabenübersicht, den zugehörigen Guideschritten und im exportierten Lehrgang.
+
 ## Version 0.19 – einzelne Typhoon-Lernschritte
 
 Alle 12 Typhoon-Missionen führen die Bedienung in kleinen Schritten. Waffenwahl, Kühlung, Wartezeit, Helmhinweis, Zielerfassung, Sensorfokus und Freigaben sind getrennt. Jede Karte nennt Handlung, erwartete Anzeige und Zweck. Reine Beobachtungsaufgaben bleiben sichtbar, bis du mit **Geprüft – weiter** bestätigst. Während Pause und bei fehlender Voraussetzung ist die Bestätigung gesperrt.

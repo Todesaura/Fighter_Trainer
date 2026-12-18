@@ -15,7 +15,7 @@
       engineL:!m.cold,engineR:!m.cold,ins:!m.cold,align:0,timeSet:false,airborne:!m.cold,
       radar:false,xmit:false,iff:false,dl:false,dass:false,pirate:false,ecm:false,coolOn:false,cool:0,irLock:false,hmd:false,hud:true,declutter:false,laser:false,
       mass:'SAFE',weaponLive:false,hotasArm:false,weapon:null,mode:'NAV',range:40,elevation:0,acm:'OFF',acmTime:0,
-      pages:{L:'ATTK',C:'MAP',R:m.cold?'ENG':'STORES'},menus:{L:false,C:false,R:false},focus:'L',cursor:{x:.5,y:m.distant?.25:m.near?.875:.3},lock:null,
+      pages:{L:'ATTK',C:'MAP',R:m.cold?'ENG':'STORES'},menus:{L:false,C:false,R:false},formatSelections:{},focus:'L',cursor:{x:.5,y:m.distant?.25:m.near?.875:.3},lock:null,
       stp:1,north:false,mapRange:20,heading:0,desiredHeading:0,bank:0,entryMode:'COM1',buffer:'',entered:{},com1:'305.000',com2:'127.500',tacan:'',ils:'',qnh:1013,bingo:1200,gpws:50,
       stocks:Object.fromEntries(Object.entries(weapons).map(([k,v])=>[k,v.stock])),chaff:60,flares:60,program:1,dispensed:0,emerg:0,
       releasedTrack:false,reacquired:false,kills:0,shot:null,hitAge:null,identified:false,targetDead:false,closing:0,lastProgram:null,
@@ -84,7 +84,7 @@
       case 'range':s.range=[20,40,80][([20,40,80].indexOf(s.range)+1)%3];break;
       case 'mapRange':s.mapRange=[20,40,80][([20,40,80].indexOf(s.mapRange)+1)%3];break;
       case 'elevation':s.elevation=Math.max(-20,Math.min(20,s.elevation+(v>0?5:-5)));break;
-      case 'page':if(!v||!['L','C','R'].includes(v.side)||!['ATTK','MAP','STORES','DASS','ENG','FUEL','NAV'].includes(v.page))return false;s.pages[v.side]=v.page;s.menus[v.side]=false;s.focus=v.side;break;
+      case 'page':if(!v||!['L','C','R'].includes(v.side)||!['ATTK','MAP','STORES','DASS','ENG','FUEL','NAV'].includes(v.page))return false;s.pages[v.side]=v.page;s.menus[v.side]=false;s.formatSelections[v.side]={page:v.page,step:s.step};s.focus=v.side;break;
       case 'menu':if(!['L','C','R'].includes(v))return false;s.menus[v]=!s.menus[v];s.focus=v;break;
       case 'designate':if(s.pages[s.focus]==='MAP'){const pts=[[.25,.25,5],[.7,.35,6],[.5,.75,1]];const p=pts.find(p=>{const v=mapPoint(s,p[0],p[1]);return Math.hypot(s.cursor.x-v.x,s.cursor.y-v.y)<.13;});if(!p)return say(s,'Cursor über einen Kartenpunkt bewegen.');s.stp=p[2];s.desiredHeading=s.stp===5?40:s.stp===6?20:0;break;}if(s.pages[s.focus]!=='ATTK')return say(s,'Für Radarverfolgung FOCUS L und ATTK wählen.');{const g=geometry(s);if(g.local&&Math.hypot(s.cursor.x-g.x,s.cursor.y-g.y)<.13){s.lock='A';if(s.releasedTrack)s.reacquired=true;s.identified=s.iff;s.radio='Pilot: Contact A, radar track established.';}else{s.lock=null;return say(s,g.local?'Cursor näher zum A-Symbol bewegen.':'Kein lokaler Track am Cursor: RADAR, XMIT, RNG und ELEV prüfen.');}}break;
       case 'release':if(s.lock==='A')s.releasedTrack=true;s.lock=null;s.acm='OFF';break;

@@ -166,6 +166,58 @@
       {id:'t12',title:'Typhoon: der Abfangauftrag',intro:'Verbinde die bekannten Systeme im Luftkampf. Datenlink, DASS, Entfernungsskala, Antennenhöhe, Zielverfolgung und Freigaben werden weiterhin einzeln geführt.',guide:'intercept',distant:true,
         steps:[dl(),...dass(),range80(),elevation(),...radar(),weapon('METEOR'),...finish()]}
     ];
+    const instructions={
+      stores:'Öffne rechts über MENU das Format STORES, um die verfügbaren Waffen und ihre Restbestände vor der Auswahl zu prüfen.',
+      'cool-on':'Drücke IR COOL auf der linken Systemkonsole, um die Kühlung des ausgewählten IR-Suchers einzuschalten.',
+      'cool-ready':'Warte bei eingeschaltetem IR COOL vier Sekunden, bis der Sucher für die Zielerfassung bereit ist.',
+      'hmd-on':'Drücke HMD im oberen Bedienfeld, um dem IR-Sucher über den festen Helm-Übungsblick die Richtung zu Ziel A vorzugeben.',
+      'ir-check':'Prüfe IR LOCK am Zielhinweis zu A, um die tatsächliche Suchererfassung vom bloßen Helmhinweis zu unterscheiden.',
+      mass:'Drücke MASS LIVE links auf der Systemkonsole, um die zentrale Waffenfreigabe als erste der drei erforderlichen Freigaben zu setzen.',
+      live:'Drücke WEAPON LIVE neben den MASS-Tasten, um den Waffenstatus von TRAIN auf LIVE zu schalten.',
+      arm:'Drücke ARM auf der rechten HOTAS-Konsole, um die dritte Waffenfreigabe zu setzen.',
+      ready:'Prüfe Ziel A und SHOOT im HUD vor dem Schuss; bei INHIBIT nennt das Warnfeld die noch fehlende Voraussetzung.',
+      launch:'Drücke A/A TRIGGER rechts oder die Leertaste, um die ausgewählte Waffe auf das erfasste Ziel A abzugeben.',
+      hit:'Warte auf Target A hit und halte bei Radarwaffen RADAR, XMIT und den Zieltrack bis zum Wechsel von ACT auf TTG, damit die Radarunterstützung nicht vorzeitig abbricht.',
+      'radar-on':'Drücke RADAR ON auf der linken Systemkonsole, um das Radargerät einzuschalten; für die Suche brauchst du zusätzlich XMIT NORM und für Identifikationshinweise IFF.',
+      xmit:'Drücke XMIT NORM auf der linken Systemkonsole, um die Radarsendung freizugeben und Kontakte im eingestellten Suchbereich zu erfassen.',
+      iff:'Drücke IFF NORM links auf der Systemkonsole, um Identifikationshinweise zu erhalten; eine fehlende Antwort allein bedeutet nicht feindlich.',
+      focus:'Öffne links bei Bedarf über MENU das Format ATTK und wähle mit FOCUS die Anzeige L, damit der Cursor das linke Display bedient.',
+      cursor:'Lege den gelben Cursor mit den Pfeiltasten auf Kontakt A, um das Ziel für die anschließende Bestätigung zu markieren.',
+      track:'Drücke CURSOR DEPRESS rechts oder Enter, um den markierten Kontakt A zu bestätigen und die Radarverfolgung STT aufzubauen.',
+      'dl-on':'Drücke DL ON links auf der Systemkonsole, um die fremden AWACS-Lageinformationen einzublenden, die noch keinen eigenen Radarlock liefern.',
+      'dl-read':'Prüfe DATALINK am HUD-Zielhinweis zu A, um den fremden Kontakt von einer eigenen Radarerfassung zu unterscheiden.',
+      range80:'Drücke RNG an der linken ATTK-Randtaste bis 80 NM, damit der entfernte Kontakt innerhalb der dargestellten Entfernung liegt.',
+      elevation:'Drücke EL + an der linken ATTK-Randtaste bis EL 10, damit die Höhenabdeckung den hohen Kontakt bei 40 KFT umfasst.',
+      pirate:'Drücke PIRATE ON links auf der Systemkonsole, um den passiven Winkelhinweis zu A ohne gemessene Radarentfernung einzublenden.',
+      'pirate-read':'Prüfe IRST / RANGE - auf ATTK, um den passiven Winkelhinweis von einem Radartrack und dem Lock des Waffensuchers zu unterscheiden.',
+      'acm-mode':'Drücke ACM HUD auf der rechten HOTAS-Konsole, um den begrenzten Radarsuchraum für nahe Ziele vor dem Flugzeug auszuwählen.',
+      'acm-track':'Warte bei eingeschaltetem RADAR und XMIT etwa zwei Sekunden auf den STT-Rahmen um A, der die automatische ACM-Erfassung bestätigt.',
+      'dass-on':'Drücke DASS ON links auf der Systemkonsole, um den unabhängig vom eigenen Radar arbeitenden Warnempfänger einzuschalten.',
+      'dass-page':'Öffne rechts über MENU das Format DASS, um die Richtungen der empfangenen Radar-Emitter zu sehen.',
+      'dass-read':'Suche SA-6 rechts hinten in der DASS-Rundumsicht; die Ringe zeigen Priorität und keine präzise Entfernung zum Emitter.',
+      program:'Drücke DASS PGM oben am Bedienfeld bis TRAIN P3, um das Übungspaket mit zwei Chaff und zwei Flares auszuwählen.',
+      dispense:'Drücke DISPENSE rechts einmal, um TRAIN P3 auszugeben und den Bestand um zwei Chaff und zwei Flares zu verringern.',
+      stock:'Prüfe nach einer P3-Ausgabe C 58 und F 58 unten auf DASS, um den tatsächlichen Verbrauch gegenüber dem Ausgangsbestand 60/60 zu bestätigen.',
+      emerg:'Drücke EMERG rechts einmal, um das separate Notpaket mit zusätzlich vier Chaff und vier Flares auszugeben.',
+      range20:'Drücke RNG am linken ATTK bis 20 NM, um den dargestellten Entfernungsbereich zu verkleinern.',
+      'range-read':'Prüfe 20 NM oben auf ATTK; die Skala begrenzt die dargestellte Entfernung und verändert weder Suchwinkel noch Waffenleistung.',
+      range40:'Drücke RNG am linken ATTK bis 40 NM, damit der vorbereitete Kontakt nach der Radaraktivierung im dargestellten Bereich liegt.',
+      release:'Drücke RTN SEARCH rechts oder U, um die STT-Verfolgung zu lösen und zur Radarsuche zurückzukehren.',
+      declutter:'Drücke bei eingeschaltetem HUD die Taste DCL oben im Bedienfeld, um ergänzende Angaben auszublenden.',
+      'declutter-read':'Vergleiche das reduzierte HUD mit der vorherigen Anzeige; Kurs, Fahrt und Höhe bleiben trotz ausgeblendeter Zusatzangaben sichtbar.',
+      restore:'Drücke DCL erneut, um die vollständige HUD-Darstellung mit den ergänzenden Angaben wiederherzustellen.',
+      'dl-off':'Schalte DL links wieder aus und halte den Radartrack auf A, um die Unabhängigkeit der eigenen Verfolgung vom Datenlink zu prüfen.',
+      'local-read':'Prüfe bei ausgeschaltetem DL den Hinweis RADAR STT auf ATTK, der die weiterhin bestehende eigene Verfolgung von A bestätigt.',
+      'amraam-read':'Prüfe AIM-120C und den Restbestand auf STORES, um die gewählte Waffenart vor dem Wechsel zu Meteor zu bestätigen.'
+    };
+    for(const m of missions)for(const p of m.steps){
+      const id=p.id.replace(/-again$/,'');
+      if(id.startsWith('weapon-')){
+        const name=id.slice(7),short=['ASRAAM','IRIS-T','AIM-9M'].includes(name);
+        p.instruction=name==='GUN'?'Drücke GUN auf der rechten HOTAS-Konsole, um die Kanone auszuwählen und ihren Munitionsbestand auf STORES zu prüfen.':`Drücke ${short?'SR':'M/L'} auf der rechten HOTAS-Konsole bis ${name}, um diesen Waffentyp für den Luftkampf auszuwählen.`;
+      }else p.instruction=instructions[id];
+      if(!p.instruction)throw Error('Fehlende Aufgabenanweisung: '+m.id+'/'+p.id);
+    }
     return missions;
   }
   const api={createLessons};
